@@ -1,0 +1,332 @@
+{
+ "total": {
+  "pdf": 2052,
+  "parsed": 2051
+ },
+ "by_country": {
+  "USA": {
+   "pdf": 1032,
+   "parsed": 1032,
+   "diff": 0,
+   "atm_pdf": 217,
+   "atm": 217,
+   "ug_pdf": 815,
+   "ug": 815
+  },
+  "USSR": {
+   "pdf": 715,
+   "parsed": 714,
+   "diff": -1,
+   "atm_pdf": 219,
+   "atm": 219,
+   "ug_pdf": 496,
+   "ug": 495
+  },
+  "UK": {
+   "pdf": 45,
+   "parsed": 45,
+   "diff": 0,
+   "atm_pdf": 21,
+   "atm": 21,
+   "ug_pdf": 24,
+   "ug": 24
+  },
+  "FRANCE": {
+   "pdf": 210,
+   "parsed": 210,
+   "diff": 0,
+   "atm_pdf": 50,
+   "atm": 50,
+   "ug_pdf": 160,
+   "ug": 160
+  },
+  "CHINA": {
+   "pdf": 45,
+   "parsed": 45,
+   "diff": 0,
+   "atm_pdf": 23,
+   "atm": 23,
+   "ug_pdf": 22,
+   "ug": 22
+  },
+  "INDIA": {
+   "pdf": 3,
+   "parsed": 3,
+   "diff": 0,
+   "atm_pdf": 0,
+   "atm": 0,
+   "ug_pdf": 3,
+   "ug": 3
+  },
+  "PAKIST": {
+   "pdf": 2,
+   "parsed": 2,
+   "diff": 0,
+   "atm_pdf": 0,
+   "atm": 0,
+   "ug_pdf": 2,
+   "ug": 2
+  }
+ },
+ "coord_flags": [
+  {
+   "id": "68079",
+   "date": "1968-05-23",
+   "why": "座標為 0,0 或缺",
+   "name": "",
+   "region": "SEMI KAZAKH"
+  },
+  {
+   "id": "68083",
+   "date": "1968-11-12",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "TELKEM-2",
+   "region": "SEMI KAZAKH",
+   "lat": 37.0,
+   "lon": 78.0
+  },
+  {
+   "id": "78005",
+   "date": "1978-03-19",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "5.2 0.0 0.000 0.001 20.0 WR",
+   "region": "SEMI KAZAKH",
+   "lat": 49.94,
+   "lon": 11.0
+  },
+  {
+   "id": "80054",
+   "date": "1980-06-25",
+   "why": "座標為 0,0 或缺",
+   "name": "",
+   "region": "SEMI KAZAKH"
+  },
+  {
+   "id": "62162",
+   "date": "1962-12-12",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "MADISON",
+   "region": "NTS",
+   "lat": 74.3,
+   "lon": 52.4
+  },
+  {
+   "id": "81001",
+   "date": "1981-01-15",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "WR BASEBALL",
+   "region": "NTS",
+   "lat": 3.0,
+   "lon": 7.1
+  },
+  {
+   "id": "84032",
+   "date": "1984-08-30",
+   "why": "座標為 0,0 或缺",
+   "name": "DOLCETTO",
+   "region": "NTS"
+  },
+  {
+   "id": "84034",
+   "date": "1984-09-13",
+   "why": "座標為 0,0 或缺",
+   "name": "0.0 0.000 20.0 150.0 WE BRETON",
+   "region": "NTS"
+  },
+  {
+   "id": "84054",
+   "date": "1984-10-02",
+   "why": "座標為 0,0 或缺",
+   "name": "VERMEJO",
+   "region": "NTS"
+  },
+  {
+   "id": "84045",
+   "date": "1984-11-10",
+   "why": "座標為 0,0 或缺",
+   "name": "VILLITA",
+   "region": "NTS"
+  },
+  {
+   "id": "84055",
+   "date": "1984-12-20",
+   "why": "座標為 0,0 或缺",
+   "name": "MINERO",
+   "region": "NTS"
+  },
+  {
+   "id": "72020",
+   "date": "1972-08-20",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "REGION",
+   "region": "KAZAKH",
+   "lat": 49.5,
+   "lon": 48.2
+  },
+  {
+   "id": "73019",
+   "date": "1973-08-15",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "MERIDIAN",
+   "region": "KAZAKH",
+   "lat": 42.7,
+   "lon": 67.4
+  },
+  {
+   "id": "58016",
+   "date": "1958-04-28",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "YUCCA",
+   "region": "PACIFIC",
+   "lat": 12.617,
+   "lon": 163.017
+  },
+  {
+   "id": "62030",
+   "date": "1962-05-06",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "FRIGATE BIRD",
+   "region": "PACIFIC",
+   "lat": 4.833,
+   "lon": -149.417
+  },
+  {
+   "id": "62036",
+   "date": "1962-05-11",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "SWORDFISH",
+   "region": "PACIFIC",
+   "lat": 31.233,
+   "lon": -124.217
+  },
+  {
+   "id": "80052",
+   "date": "1980-06-16",
+   "why": "座標為 0,0 或缺",
+   "name": "BUTAN",
+   "region": "BASHKIR RUSS"
+  },
+  {
+   "id": "80055",
+   "date": "1980-07-09",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "LEDA",
+   "region": "MURUROA",
+   "lat": -22.0,
+   "lon": -116.0
+  },
+  {
+   "id": "81020",
+   "date": "1981-07-11",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "WR ERYX",
+   "region": "MURUROA",
+   "lat": -22.0,
+   "lon": -13.0
+  },
+  {
+   "id": "84012",
+   "date": "1984-05-08",
+   "why": "座標為 0,0 或缺",
+   "name": "DEMOPHON",
+   "region": "MURUROA"
+  },
+  {
+   "id": "84017",
+   "date": "1984-06-12",
+   "why": "座標為 0,0 或缺",
+   "name": "ARISTEE",
+   "region": "MURUROA"
+  },
+  {
+   "id": "84043",
+   "date": "1984-10-27",
+   "why": "座標為 0,0 或缺",
+   "name": "20.0 WR MACHAON",
+   "region": "MURUROA"
+  },
+  {
+   "id": "84044",
+   "date": "1984-11-02",
+   "why": "座標為 0,0 或缺",
+   "name": "150.0 WR ACASTE",
+   "region": "MURUROA"
+  },
+  {
+   "id": "84048",
+   "date": "1984-12-06",
+   "why": "座標為 0,0 或缺",
+   "name": "MENNON",
+   "region": "MURUROA"
+  },
+  {
+   "id": "85007",
+   "date": "1985-04-30",
+   "why": "座標為 0,0 或缺",
+   "name": "CERCYON",
+   "region": "MURUROA"
+  },
+  {
+   "id": "85009",
+   "date": "1985-05-08",
+   "why": "座標為 0,0 或缺",
+   "name": "NISOS",
+   "region": "MURUROA"
+  },
+  {
+   "id": "85010",
+   "date": "1985-06-03",
+   "why": "座標為 0,0 或缺",
+   "name": "TALAOS",
+   "region": "MURUROA"
+  },
+  {
+   "id": "85011",
+   "date": "1985-06-07",
+   "why": "座標為 0,0 或缺",
+   "name": "ERGINOS",
+   "region": "MURUROA"
+  },
+  {
+   "id": "74025",
+   "date": "1974-08-14",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "GORIZONT",
+   "region": "TYUMEN RUSS",
+   "lat": 68.913,
+   "lon": 75.899
+  },
+  {
+   "id": "69022",
+   "date": "1969-09-08",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "GRIFON",
+   "region": "PERM RUSS",
+   "lat": 51.31,
+   "lon": 55.03
+  },
+  {
+   "id": "71022",
+   "date": "1971-09-19",
+   "why": "座標離同場址中位數 >800 km",
+   "name": "GLOBUS",
+   "region": "URAL RUSS",
+   "lat": 57.8,
+   "lon": 41.1
+  },
+  {
+   "id": "74057",
+   "date": "1974-10-02",
+   "why": "座標為 0,0 或缺",
+   "name": "KRISTALL",
+   "region": "JAKUTS RUSS"
+  },
+  {
+   "id": "75043",
+   "date": "1975-08-12",
+   "why": "座標為 0,0 或缺",
+   "name": "GORIZONT",
+   "region": "JAKUTS RUSS"
+  }
+ ]
+}
