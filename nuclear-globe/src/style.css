@@ -83,3 +83,16 @@ input[type=range]{accent-color:var(--acc)}
 
 .nk-credit{margin-top:6px;text-align:center;font-size:10px;color:var(--dim);letter-spacing:.02em;line-height:1.4}
 #nk-info-body p{margin:.4em 0;color:#c8d4ea}
+
+.nk-feed{position:absolute;left:12px;bottom:140px;width:min(300px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;backdrop-filter:blur(6px);font-size:12px}
+.nk-feed-h{color:var(--dim);font-size:11px;margin-bottom:3px}
+.nk-feed-i{display:grid;grid-template-columns:8px 78px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:3px 2px;color:var(--ink)}
+.nk-feed-i:hover:not(:disabled){background:rgba(255,179,71,.12)}
+.nk-feed-i:disabled{cursor:default;opacity:.8}
+.nk-feed-i i{width:8px;height:8px;border-radius:50%}
+.nk-feed-i .d{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.nk-feed-i .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk-feed-i .y{font-family:var(--mono);font-size:11px;color:var(--acc)}
+.nk-feed-i:first-child .n{font-weight:700}
+@media (max-height:700px) and (min-width:761px){.nk-feed{display:none}}
+@media (max-width:760px){.nk-feed{bottom:168px;font-size:11px;padding:5px 8px}.nk-feed-i:nth-child(n+4){display:none}}
