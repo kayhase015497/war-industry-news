@@ -75,5 +75,11 @@ input[type=range]{accent-color:var(--acc)}
   .nk-stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .nk-panel{top:104px;max-height:calc(100% - 270px)}
   .nk-title span{display:none}
+  .nk-title{min-width:0;max-width:37vw}.nk-title b{font-size:13px;line-height:1.25}
+  .nk-date{font-size:21px;white-space:nowrap}
+  .nk-head{gap:8px}.nk-head-btns{gap:4px}.nk-pill{white-space:nowrap;padding:4px 9px;font-size:11px}
   .nk-speed button{padding:6px 5px}
 }
+
+.nk-credit{margin-top:6px;text-align:center;font-size:10px;color:var(--dim);letter-spacing:.02em;line-height:1.4}
+#nk-info-body p{margin:.4em 0;color:#c8d4ea}
