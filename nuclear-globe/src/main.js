@@ -7,27 +7,35 @@ import DATA from '../../misc-data/nuclear-tests/data/tests.json';
 
 /* ───────── 常數與對照表 ───────── */
 const COUNTRIES = [
-  { k: 'USA', zh: '美國', c: '#4aa3ff' },
-  { k: 'USSR', zh: '蘇聯／俄羅斯', sh: '蘇聯', c: '#ff5a4d' },
-  { k: 'UK', zh: '英國', c: '#7ee081' },
-  { k: 'FRANCE', zh: '法國', c: '#c58bff' },
-  { k: 'CHINA', zh: '中國', c: '#ffd24a' },
-  { k: 'INDIA', zh: '印度', c: '#ff9f43' },
-  { k: 'PAKIST', zh: '巴基斯坦', c: '#3de3d0' },
-  { k: 'DPRK', zh: '北韓（補充）', c: '#ff6fb0' }
+  { k: 'USA', zh: '美國', en: 'United States', she: 'US', c: '#4aa3ff' },
+  { k: 'USSR', zh: '蘇聯／俄羅斯', en: 'USSR / Russia', sh: '蘇聯', she: 'USSR', c: '#ff5a4d' },
+  { k: 'UK', zh: '英國', en: 'United Kingdom', she: 'UK', c: '#7ee081' },
+  { k: 'FRANCE', zh: '法國', en: 'France', c: '#c58bff' },
+  { k: 'CHINA', zh: '中國', en: 'China', c: '#ffd24a' },
+  { k: 'INDIA', zh: '印度', en: 'India', c: '#ff9f43' },
+  { k: 'PAKIST', zh: '巴基斯坦', en: 'Pakistan', c: '#3de3d0' },
+  { k: 'DPRK', zh: '北韓（補充）', en: 'North Korea (suppl.)', she: 'N. Korea', c: '#ff6fb0' }
 ];
+/* ───────── 語言 ───────── */
+const qLang = new URLSearchParams(location.search).get('lang');
+let LANG = qLang === 'en' || qLang === 'zh' ? qLang : (() => { try { return localStorage.getItem('nk-lang') || 'zh'; } catch { return 'zh'; } })();
+const en = () => LANG === 'en';
+const cn = (i) => (en() ? COUNTRIES[i].en : COUNTRIES[i].zh);
+const cnShort = (i) => { const c = COUNTRIES[i]; return en() ? (c.she || c.en) : (c.sh || c.zh.replace('（補充）', '')); };
 const CI = Object.fromEntries(COUNTRIES.map((c, i) => [c.k, i]));
+const PURPOSE_EN = { WR: 'Weapons development', WE: 'Weapons effects', SE: 'Safety experiment', PNE: 'Peaceful nuclear explosion', SAM: 'Accident simulation', FMS: 'Phenomena study', ME: 'Military exercise', COMBAT: 'Combat use (Hiroshima / Nagasaki)', TRANSP: 'Transport / storage' };
+const TYPE_EN = { ATMOSPH: 'Atmospheric', AIRDROP: 'Airdrop', BALLOON: 'Balloon', ROCKET: 'Rocket', TOWER: 'Tower', BARGE: 'Barge', WATERSURFACE: 'Water surface', SURFACE: 'Surface', CRATER: 'Crater', UW: 'Underwater', SHIP: 'Ship', SPACE: 'High altitude', SHAFT: 'Shaft', TUNNEL: 'Tunnel', GALLERY: 'Gallery', MINE: 'Mine', UG: 'Underground' };
 const PURPOSE = { WR: '武器研發', WE: '武器效應', SE: '安全試驗', PNE: '和平核爆', SAM: '事故模擬', FMS: '現象研究', ME: '軍事演習', COMBAT: '實戰（廣島／長崎）', TRANSP: '運輸儲存' };
 const TYPE = { ATMOSPH: '大氣層', AIRDROP: '空投', BALLOON: '氣球', ROCKET: '火箭', TOWER: '塔架', BARGE: '駁船', WATERSURFACE: '水面', SURFACE: '地表', CRATER: '爆坑', UW: '水下', SHIP: '船上', SPACE: '高空', SHAFT: '豎井', TUNNEL: '坑道', GALLERY: '坑道', MINE: '礦井', UG: '地下' };
 const REGION = [
-  [/^NTS|NELLIS|C\. NEVADA|FALLON/, '內華達試驗場（美）'], [/ENEWETAK/, '埃尼威托克環礁'], [/BIKINI/, '比基尼環礁'], [/CHRISTMAS/, '聖誕島'],
-  [/JOHNSTON/, '強斯頓島'], [/AMCHITKA/, '阿姆奇特卡島（阿拉斯加）'], [/ALAMOGORDO/, '阿拉莫戈多（三位一體）'], [/HIROSHIMA/, '廣島'], [/NAGASAKI/, '長崎'],
-  [/SEMI/, '塞米巴拉金斯克（哈薩克）'], [/NZ RUSS|N2 RUSS|NZ$/, '新地島（俄）'], [/AZGI/, '阿茲吉爾（哈薩克）'], [/MURU|HURUROA|MUEUEOA|MURUHOA/, '穆魯羅瓦環礁（法屬玻里尼西亞）'],
-  [/FANGATAUFA/, '方加陶法環礁'], [/REGGANE/, '雷根（阿爾及利亞）'], [/ECKER/, '因埃克（阿爾及利亞）'], [/LOP NOR/, '羅布泊（中國）'], [/MARALI/, '馬拉林加（澳洲）'],
-  [/EMU/, '艾姆（澳洲）'], [/MONTEB/, '蒙特貝洛群島（澳洲）'], [/MALDEN/, '馬爾登島'], [/POKHRAN/, '博克蘭（印度）'], [/CHAGAI|KHARAN/, '查蓋（巴基斯坦）'], [/PUNGGYE/, '豐溪里（北韓）'],
-  [/ATLANTIC/, '南大西洋'], [/PACIFIC|OFFUSW/, '太平洋'], [/KAZAKH|KZ RUSS/, '哈薩克'], [/RUSS|UKR|UZBEK|TURKMEN|PAMUK/, '蘇聯／俄羅斯境內（和平核爆）']
+  [/^NTS|NELLIS|C\. NEVADA|FALLON/, '內華達試驗場（美）', 'Nevada Test Site (US)'], [/ENEWETAK/, '埃尼威托克環礁', 'Enewetak Atoll'], [/BIKINI/, '比基尼環礁', 'Bikini Atoll'], [/CHRISTMAS/, '聖誕島', 'Christmas Island'],
+  [/JOHNSTON/, '強斯頓島', 'Johnston Island'], [/AMCHITKA/, '阿姆奇特卡島（阿拉斯加）', 'Amchitka Island (Alaska)'], [/ALAMOGORDO/, '阿拉莫戈多（三位一體）', 'Alamogordo (Trinity)'], [/HIROSHIMA/, '廣島', 'Hiroshima'], [/NAGASAKI/, '長崎', 'Nagasaki'],
+  [/SEMI/, '塞米巴拉金斯克（哈薩克）', 'Semipalatinsk (Kazakhstan)'], [/NZ RUSS|N2 RUSS|NZ$/, '新地島（俄）', 'Novaya Zemlya (Russia)'], [/AZGI/, '阿茲吉爾（哈薩克）', 'Azgir (Kazakhstan)'], [/MURU|HURUROA|MUEUEOA|MURUHOA/, '穆魯羅瓦環礁（法屬玻里尼西亞）', 'Moruroa Atoll (French Polynesia)'],
+  [/FANGATAUFA/, '方加陶法環礁', 'Fangataufa Atoll'], [/REGGANE/, '雷根（阿爾及利亞）', 'Reggane (Algeria)'], [/ECKER/, '因埃克（阿爾及利亞）', 'In Ekker (Algeria)'], [/LOP NOR/, '羅布泊（中國）', 'Lop Nur (China)'], [/MARALI/, '馬拉林加（澳洲）', 'Maralinga (Australia)'],
+  [/EMU/, '艾姆（澳洲）', 'Emu Field (Australia)'], [/MONTEB/, '蒙特貝洛群島（澳洲）', 'Monte Bello Islands (Australia)'], [/MALDEN/, '馬爾登島', 'Malden Island'], [/POKHRAN/, '博克蘭（印度）', 'Pokhran (India)'], [/CHAGAI|KHARAN/, '查蓋（巴基斯坦）', 'Chagai (Pakistan)'], [/PUNGGYE/, '豐溪里（北韓）', 'Punggye-ri (North Korea)'],
+  [/ATLANTIC/, '南大西洋', 'South Atlantic'], [/PACIFIC|OFFUSW/, '太平洋', 'Pacific Ocean'], [/KAZAKH|KZ RUSS/, '哈薩克', 'Kazakhstan'], [/RUSS|UKR|UZBEK|TURKMEN|PAMUK/, '蘇聯／俄羅斯境內（和平核爆）', 'Within USSR / Russia (peaceful explosion)']
 ];
-const zhRegion = (r) => { for (const [re, z] of REGION) if (re.test(r)) return z; return r; };
+const zhRegion = (r) => { for (const [re, z, e] of REGION) if (re.test(r)) return en() ? e : z; return r; };
 
 /* ───────── 資料整理 ───────── */
 const T_START = 6.0;                         // 1945-07
@@ -172,11 +180,14 @@ function applyFilters() {
 
 /* ───────── 統計 ───────── */
 const statList = $('nk-stat-list'), elTotal = $('nk-total'), elAtm = $('nk-mt-atm'), elUg = $('nk-mt-ug');
-statList.innerHTML = COUNTRIES.map((c) => `<li><span><i style="background:${c.c}"></i>${c.sh || c.zh.replace('（補充）', '')}</span><b>0</b></li>`).join('');
-const statB = [...statList.querySelectorAll('b')];
+let statB = [], chipN = [];
+function renderCountries() {
+  statList.innerHTML = COUNTRIES.map((c, i) => `<li><span><i style="background:${c.c}"></i>${cnShort(i)}</span><b>0</b></li>`).join('');
+  statB = [...statList.querySelectorAll('b')];
+  chipsEl.innerHTML = COUNTRIES.map((c, i) => `<button class="nk-chip" data-i="${i}"><i style="background:${c.c}"></i>${cn(i)}<small class="nk-chip-n">0/${totals[i]}</small></button>`).join('');
+  chipN = [...chipsEl.querySelectorAll('.nk-chip-n')];
+}
 const chipsEl = $('nk-countries');
-chipsEl.innerHTML = COUNTRIES.map((c, i) => `<button class="nk-chip" data-i="${i}"><i style="background:${c.c}"></i>${c.zh}<small class="nk-chip-n">0/${totals[i]}</small></button>`).join('');
-const chipN = [...chipsEl.querySelectorAll('.nk-chip-n')];
 const fmtMt = (kt) => { const mt = kt / 1000; return mt >= 100 ? mt.toFixed(0) : mt >= 10 ? mt.toFixed(1) : mt.toFixed(2); };
 let lastStatKey = '';
 function updateStats(force) {
@@ -201,21 +212,26 @@ function updateStats(force) {
 
 /* ───────── 提示框／點選 ───────── */
 const tip = $('nk-tip');
+const salvo = (r) => (r.mult > 1 ? (en() ? ` (×${r.mult} salvo)` : `（×${r.mult} 齊射）`) : '');
 const fmtYield = (r) => {
-  if (!r.yield_kt && !r.yield_up_kt) return '不明或可忽略';
+  if (!r.yield_kt && !r.yield_up_kt) return en() ? 'Unknown or negligible' : '不明或可忽略';
   const f = (v) => (v >= 1000 ? (v / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' Mt' : v.toLocaleString(undefined, { maximumFractionDigits: 3 }) + ' kt');
-  if (r.yield_low_kt === r.yield_up_kt) return f(r.yield_up_kt) + (r.mult > 1 ? `（×${r.mult} 齊射）` : '');
-  return `${f(r.yield_low_kt)}–${f(r.yield_up_kt)}（平均 ${f(r.yield_kt)}）` + (r.mult > 1 ? `（×${r.mult} 齊射）` : '');
+  if (r.yield_low_kt === r.yield_up_kt) return f(r.yield_up_kt) + salvo(r);
+  return (en() ? `${f(r.yield_low_kt)}–${f(r.yield_up_kt)} (avg ${f(r.yield_kt)})` : `${f(r.yield_low_kt)}–${f(r.yield_up_kt)}（平均 ${f(r.yield_kt)}）`) + salvo(r);
 };
 function showTip(r, x, y) {
-  const cat = r.category === 'atm' ? '大氣層／水下' : '地下';
+  const E = en();
+  const cat = r.category === 'atm' ? (E ? 'Atmospheric / underwater' : '大氣層／水下') : (E ? 'Underground' : '地下');
   const ty = r.type.split('/')[0];
   const nm = r.name || '—';
-  tip.innerHTML = `<div>${r.date}　${COUNTRIES[r.ci].zh.replace('（補充）', '')}</div><b>${nm}</b>`
-    + `<div>場址：${zhRegion(r.region)}</div><div>當量：${fmtYield(r)}</div><div>類型：${TYPE[ty] || ty}（${r.type}）· ${cat}</div>`
-    + `<div>用途：${PURPOSE[r.purpose.split('/')[0]] || r.purpose}</div>`
-    + (r.supplement ? '<div class="est">補充資料，非 PDF 來源；估計值（地震學估算，誤差大）</div>' : '')
-    + (r.coord_est ? '<div class="est">座標依場址推定</div>' : '');
+  const pu = r.purpose.split('/')[0];
+  const shownName = r.supplement && E ? `Test #${parseInt(r.id.slice(2), 10)}` : nm;
+  tip.innerHTML = `<div>${r.date}　${cnShort(r.ci)}</div><b>${shownName}</b>`
+    + `<div>${E ? 'Site' : '場址'}：${zhRegion(r.region)}</div><div>${E ? 'Yield' : '當量'}：${fmtYield(r)}</div>`
+    + `<div>${E ? 'Type' : '類型'}：${(E ? TYPE_EN[ty] : TYPE[ty]) || ty} (${r.type}) · ${cat}</div>`
+    + `<div>${E ? 'Purpose' : '用途'}：${(E ? PURPOSE_EN[pu] : PURPOSE[pu]) || r.purpose}</div>`
+    + (r.supplement ? `<div class="est">${E ? 'Supplementary data, not from the PDF; estimate (seismic, large uncertainty)' : '補充資料，非 PDF 來源；估計值（地震學估算，誤差大）'}</div>` : '')
+    + (r.coord_est ? `<div class="est">${E ? 'Coordinates inferred from the test site' : '座標依場址推定'}</div>` : '');
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight, W = host.clientWidth, H = host.clientHeight;
   tip.style.left = Math.min(Math.max(8, x + 14), W - w - 8) + 'px';
@@ -274,13 +290,13 @@ function stepTween(dt) {
 /* ───────── 代表性試爆 ───────── */
 const byId = (id) => rows.find((r) => r.id === id);
 const MARKS = [
-  { label: '三位一體', sub: '1945-07-16', id: '45001', note: '人類第一次核爆（21 kt）' },
-  { label: 'Mike', sub: '1952-10-31', id: '52010', note: '第一顆氫彈，約 10.4 Mt（埃尼威托克）' },
-  { label: '布拉沃', sub: '1954-03-01', id: '54001', note: 'Castle Bravo，15 Mt，美國史上最大。表內為 GMT 日期 2/28（當地 3/1）' },
-  { label: '新地島', sub: '1961-10-30', id: '61053', note: '沙皇炸彈，約 50 Mt，史上最大一次' },
-  { label: '部分禁試條約', sub: '1963-08-05', date: '1963-08-05', note: '《部分禁止核試條約》簽署：美、英、蘇之後大氣層試爆幾乎消失（法國至 1974、中國至 1980 仍有）' }
+  { label: '三位一體', en: 'Trinity', sub: '1945-07-16', id: '45001', note: '人類第一次核爆（21 kt）', noteEn: 'The first nuclear explosion (21 kt)' },
+  { label: 'Mike', en: 'Mike', sub: '1952-10-31', id: '52010', note: '第一顆氫彈，約 10.4 Mt（埃尼威托克）', noteEn: 'First hydrogen-bomb test, about 10.4 Mt (Enewetak)' },
+  { label: '布拉沃', en: 'Castle Bravo', sub: '1954-03-01', id: '54001', note: 'Castle Bravo，15 Mt，美國史上最大。表內為 GMT 日期 2/28（當地 3/1）', noteEn: 'Castle Bravo, 15 Mt, the largest US test. The table lists the GMT date, Feb 28 (Mar 1 local time).' },
+  { label: '新地島', en: 'Novaya Zemlya', sub: '1961-10-30', id: '61053', note: '沙皇炸彈，約 50 Mt，史上最大一次', noteEn: 'Tsar Bomba, about 50 Mt, the largest explosion ever' },
+  { label: '部分禁試條約', en: 'Partial Test Ban', sub: '1963-08-05', date: '1963-08-05', note: '《部分禁止核試條約》簽署：美、英、蘇之後大氣層試爆幾乎消失（法國至 1974、中國至 1980 仍有）', noteEn: 'Partial Test Ban Treaty signed: atmospheric tests by the US, UK and USSR all but stop (France continued to 1974, China to 1980).' }
 ];
-$('nk-marks').innerHTML = MARKS.map((m, i) => `<button class="nk-mark" data-i="${i}">${m.label}<small>${m.sub}</small></button>`).join('');
+function renderMarks() { $('nk-marks').innerHTML = MARKS.map((m, i) => `<button class="nk-mark" data-i="${i}">${en() ? m.en : m.label}<small>${m.sub}</small></button>`).join(''); }
 let toastTimer = 0;
 function toast(msg) { const t = $('nk-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 6500); }
 $('nk-marks').addEventListener('click', (e) => {
@@ -290,7 +306,7 @@ $('nk-marks').addEventListener('click', (e) => {
   const r = m.id ? byId(m.id) : null;
   const t0 = r ? r.t0 : monthsOf(m.date);
   setTime(state.playing ? t0 - 0.2 * Math.max(1, state.speed) : t0 + 0.02);
-  if (r) focusOn(r); toast(m.note);
+  if (r) focusOn(r); toast(en() ? m.noteEn : m.note);
 });
 
 /* ───────── 控制列 ───────── */
@@ -308,8 +324,8 @@ $('nk-speed').addEventListener('click', (e) => {
   [...$('nk-speed').children].forEach((x) => x.classList.toggle('on', x === b));
 });
 // 年份刻度（含 1963 條約標記）
-$('nk-ticks').innerHTML = (IS_MOBILE ? [1960, 1980, 2000] : [1950, 1960, 1970, 1980, 1990, 2000, 2010]).map((y) => `<span style="left:${t2s((y - 1945) * 12) / 10}%">${y}</span>`).join('')
-  + `<span class="ptbt" style="left:${t2s(monthsOf('1963-08-05')) / 10}%" title="1963 部分禁止核試條約">▲</span>`;
+function renderTicks() { $('nk-ticks').innerHTML = (IS_MOBILE ? [1960, 1980, 2000] : [1950, 1960, 1970, 1980, 1990, 2000, 2010]).map((y) => `<span style="left:${t2s((y - 1945) * 12) / 10}%">${y}</span>`).join('')
+  + `<span class="ptbt" style="left:${t2s(monthsOf('1963-08-05')) / 10}%" title="1963 部分禁止核試條約">▲</span>`; }
 
 $('nk-countries').addEventListener('click', (e) => {
   const b = e.target.closest('.nk-chip'); if (!b) return; const i = +b.dataset.i;
@@ -382,6 +398,45 @@ function frame(now) {
   controls.update();
   renderer.render(scene, camera);
 }
-syncFilterUI(); applyFilters(); updateStats(true);
+const TXT = {
+  zh: {
+    title: '全球核試爆', sub: '1945–2017　2,051 次（PDF 逐次表）＋北韓 6 次（補充）', btnFilter: '篩選', btnInfo: '說明', cum: '累計次數',
+    atmLabel: '大氣層／水下累計當量', ugLabel: '地下累計當量', filterH: '篩選', secCountry: '國家（兼圖例，括號為總次數）', secType: '類型',
+    catAll: '全部', catAtm: '大氣層／水下', catUg: '地下', secEra: '年代區間', dprk: '顯示北韓補充資料（估計值，非 PDF 來源）', sound: '爆炸音效（預設關閉）',
+    infoH: '資料說明', credit: '資料來源：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945-1998》｜Inspired by Isao Hashimoto',
+    docTitle: '全球核試爆互動地球儀 1945–2017',
+    info: `<p><b>來源</b>：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945–1998》第 4 章逐次資料，經 OCR 解析並逐項驗證。視覺風格受橋本功（Isao Hashimoto）影片《1945–1998》啟發。</p>
+    <p><b>次數</b>：PDF 第 2 章總表為 2,052 次，逐次表只有 2,051 列（蘇聯 1972 年地下試爆少 1 列，PDF 自身不一致），本圖以逐次表為準。美國 1,032、蘇聯 714、英國 45、法國 210、中國 45、印度 3、巴基斯坦 2。</p>
+    <p><b>分類</b>：依 PDF 總表算法，CRATER（淺埋爆坑）歸「地下」；大氣層含水下。</p>
+    <p><b>當量</b>：圖上大小取下限與上限平均，並以對數縮放；0 或空白代表資料不明或可忽略。累計當量齊射試爆依 PDF 定義乘以爆炸數。許多地下試爆在 PDF 中只標「0–20 kt」區間，取平均後累計當量會偏高，僅供量級參考。</p>
+    <p><b>座標</b>：多為概略位置；約 20 筆原表座標缺漏或明顯錯置，改用同場址座標（提示會標註「座標依場址推定」），5 筆無場址可推定者不繪於地球，但仍計入統計。</p>
+    <p><b>北韓 6 次</b>：補充資料，非 PDF 來源。日期、座標、震級與當量為地震學／研究機構估計值（參考 CTBTO、USGS、38 North、各國政府估算），誤差大；6 次合計約 198 千噸（估算）。</p>
+    <p><b>刻意不做</b>：不推算放射性或「等於幾個車諾比」——資料沒有裂變當量比例，無法正確換算。</p>`
+  },
+  en: {
+    title: 'Global Nuclear Tests', sub: '1945–2017 · 2,051 tests (FOA/SIPRI list) + 6 North Korean tests (supplement)', btnFilter: 'Filters', btnInfo: 'About', cum: 'Total tests',
+    atmLabel: 'Atmospheric & underwater yield (cum.)', ugLabel: 'Underground yield (cum.)', filterH: 'Filters', secCountry: 'Country (also the legend; shown / total)', secType: 'Type',
+    catAll: 'All', catAtm: 'Atmospheric / underwater', catUg: 'Underground', secEra: 'Period', dprk: 'Show North Korea supplement (estimates, not from the PDF)', sound: 'Explosion sound (off by default)',
+    infoH: 'About the data', credit: 'Data: Swedish Defence Research Agency (FOA) & SIPRI, “Nuclear Explosions 1945-1998” | Inspired by Isao Hashimoto',
+    docTitle: 'Global Nuclear Tests Globe 1945–2017',
+    info: `<p><b>Source</b>: Swedish Defence Research Agency (FOA) and SIPRI, <i>Nuclear Explosions 1945–1998</i>, chapter 4 (one row per explosion), parsed from OCR text and checked item by item. The visual idea is inspired by Isao Hashimoto’s video “1945–1998”.</p>
+    <p><b>Counts</b>: the PDF’s chapter 2 summary table says 2,052 tests, but its detailed list has 2,051 rows (one Soviet underground test in 1972 is missing; the PDF is inconsistent with itself). This globe follows the detailed list: US 1,032, USSR 714, UK 45, France 210, China 45, India 3, Pakistan 2.</p>
+    <p><b>Classification</b>: following the PDF’s summary table, CRATER (shallow-buried cratering) tests count as underground; “atmospheric” includes underwater.</p>
+    <p><b>Yield</b>: dot size uses the mean of the lower and upper estimates on a log scale; 0 or blank means unknown or negligible. Cumulative yield multiplies salvo tests by the number of detonations, as the PDF defines it. Many underground tests are only listed as “0–20 kt”; averaging inflates the cumulative total, so treat it as an order of magnitude.</p>
+    <p><b>Coordinates</b>: mostly approximate. About 20 rows have missing or clearly wrong coordinates and use the test site’s coordinates instead (the tooltip says “Coordinates inferred from the test site”). 5 rows cannot be placed and are not drawn, but they are counted in the statistics.</p>
+    <p><b>North Korea (6 tests)</b>: supplementary data, not from the PDF. Dates, coordinates, magnitudes and yields are seismic / research-institute estimates (CTBTO, USGS, 38 North and government assessments) with large uncertainty; the six total about 198 kt (estimate).</p>
+    <p><b>Deliberately not included</b>: no radioactivity calculation or “equal to N Chernobyls”. The data has no fission-yield fraction, so such conversions would be wrong.</p>`
+  }
+};
+function applyLang() {
+  const T = TXT[LANG];
+  document.documentElement.lang = en() ? 'en' : 'zh-Hant'; document.title = T.docTitle;
+  document.querySelectorAll('[data-t]').forEach((el) => { if (T[el.dataset.t] != null) el.textContent = T[el.dataset.t]; });
+  $('nk-info-body').innerHTML = T.info;
+  $('nk-lang').textContent = en() ? '中文' : 'EN';
+  renderCountries(); renderMarks(); renderTicks(); syncFilterUI(); updateStats(true); tip.hidden = true;
+}
+$('nk-lang').addEventListener('click', () => { LANG = en() ? 'zh' : 'en'; try { localStorage.setItem('nk-lang', LANG); } catch { /* 不儲存 */ } applyLang(); });
+renderCountries(); applyFilters(); applyLang();
 requestAnimationFrame(frame);
 window.__nk = { state, rows, setTime, setPlaying, applyFilters, camera, focusOn }; // 除錯／測試用

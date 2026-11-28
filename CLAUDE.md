@@ -132,7 +132,7 @@ war-industry-news/
 
 ## 全球核試爆地球儀
 
-- **網址**：`/nuclear-globe/dist/index.html`（單一 HTML，內嵌 JS／CSS／資料，離線可開）
+- **網址**：`/nuclear-globe/dist/index.html`（單一 HTML，內嵌 JS／CSS／資料，離線可開）；英文版 `?lang=en`（右上角也可切換中文／EN，會記在 localStorage）
 - 資料來自 FOA／SIPRI《Nuclear Explosions 1945-1998》逐次表（2,051 列，PDF 總表為 2,052，差 1 為蘇聯 1972 年，PDF 自身不一致）＋北韓 6 次補充（估計值）；解析腳本與驗證見 `misc-data/nuclear-tests/`
 - 修改後：`cd nuclear-globe && npm install && npm run build`，提交 `dist/`
 
