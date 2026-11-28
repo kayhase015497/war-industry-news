@@ -53,6 +53,8 @@ war-industry-news/
 │   ├── manifest.json               # 分類／多版本／相關圖等人工設定
 │   ├── scripts/build-index.mjs     # 從 war-map/data 產生 public/index.json
 │   └── dist/                       # 建置產出（需手動 npm run build 後提交）
+├── nuclear-globe/              # 全球核試爆 3D 互動地球儀 1945–2017（Vite + three.js，dist/index.html 為單檔可離線，已提交）
+├── misc-data/nuclear-tests/    # 核試爆資料：scripts/（PDF 解析與驗證）、data/（tests.json／csv／validation.json）
 ├── game-v2/                    # Phaser 互動遊戲（Vite 建置）
 │   ├── src/
 │   ├── dist/                   # 建置產出（CI 自動產生）
@@ -127,6 +129,12 @@ war-industry-news/
 - **網址**：`/year-review-2026/dist/index.html`（內嵌建議 `height="600"`；`?debug=1` 顯示後端／FPS，`?renderer=webgl|webgpu|none` 強制後端）
 - 新增或修改 `war-map/data/*.json` 後：`cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`（目前不改 CI）
 - 分類、多版本（`variants`）、相關圖（`related`）、戰役鏈（`series`）、導覽精選（`featured`）、排除項目皆在 `manifest.json`；詳見 `PLAN.md`
+
+## 全球核試爆地球儀
+
+- **網址**：`/nuclear-globe/dist/index.html`（單一 HTML，內嵌 JS／CSS／資料，離線可開）
+- 資料來自 FOA／SIPRI《Nuclear Explosions 1945-1998》逐次表（2,051 列，PDF 總表為 2,052，差 1 為蘇聯 1972 年，PDF 自身不一致）＋北韓 6 次補充（估計值）；解析腳本與驗證見 `misc-data/nuclear-tests/`
+- 修改後：`cd nuclear-globe && npm install && npm run build`，提交 `dist/`
 
 ## 新增頁面 SOP
 

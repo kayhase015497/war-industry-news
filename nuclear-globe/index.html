@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>全球核試爆互動地球儀 1945–2017</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="nk-app" class="nk-app">
+  <div id="nk-canvas" class="nk-canvas"></div>
+
+  <header class="nk-head">
+    <div class="nk-title"><b>全球核試爆</b><span>1945–2017　2,051 次（PDF 逐次表）＋北韓 6 次（補充）</span></div>
+    <div class="nk-date" id="nk-date">1945-07</div>
+    <div class="nk-head-btns">
+      <button id="nk-btn-filter" class="nk-pill" aria-expanded="false">篩選</button>
+      <button id="nk-btn-info" class="nk-pill" aria-expanded="false">說明</button>
+    </div>
+  </header>
+
+  <aside class="nk-stats" id="nk-stats" aria-label="累計統計">
+    <div class="nk-stat-total"><span id="nk-total">0</span><small>累計次數</small></div>
+    <ul class="nk-stat-list" id="nk-stat-list"></ul>
+    <div class="nk-mt">
+      <div><small>大氣層／水下累計當量</small><b id="nk-mt-atm">0</b> <i>Mt</i></div>
+      <div><small>地下累計當量</small><b id="nk-mt-ug">0</b> <i>Mt</i></div>
+    </div>
+  </aside>
+
+  <aside class="nk-panel" id="nk-filter" hidden>
+    <h3>篩選</h3>
+    <div class="nk-sec">國家（兼圖例，括號為總次數）</div>
+    <div id="nk-countries" class="nk-chips"></div>
+    <div class="nk-sec">類型</div>
+    <div class="nk-seg" id="nk-cat">
+      <button data-v="all" class="on">全部</button><button data-v="atm">大氣層／水下</button><button data-v="ug">地下</button>
+    </div>
+    <div class="nk-sec">年代區間　<b id="nk-era-label">1945–2017</b></div>
+    <div class="nk-era"><input type="range" id="nk-era-a" min="1945" max="2017" value="1945"><input type="range" id="nk-era-b" min="1945" max="2017" value="2017"></div>
+    <label class="nk-check"><input type="checkbox" id="nk-dprk" checked> 顯示北韓補充資料（估計值，非 PDF 來源）</label>
+    <label class="nk-check"><input type="checkbox" id="nk-sound"> 爆炸音效（預設關閉）</label>
+  </aside>
+
+  <aside class="nk-panel nk-info" id="nk-info" hidden>
+    <h3>資料說明</h3>
+    <p><b>來源</b>：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945–1998》第 4 章逐次資料，經 OCR 解析並逐項驗證。</p>
+    <p><b>次數</b>：PDF 第 2 章總表為 2,052 次，逐次表只有 2,051 列（蘇聯 1972 年地下試爆少 1 列，PDF 自身不一致），本圖以逐次表為準。美國 1,032、蘇聯 714、英國 45、法國 210、中國 45、印度 3、巴基斯坦 2。</p>
+    <p><b>分類</b>：依 PDF 總表算法，CRATER（淺埋爆坑）歸「地下」；大氣層含水下。</p>
+    <p><b>當量</b>：圖上大小取下限與上限平均，並以對數縮放；0 或空白代表資料不明或可忽略。累計當量齊射試爆依 PDF 定義乘以爆炸數。許多地下試爆在 PDF 中只標「0–20 kt」區間，取平均後累計當量會偏高，僅供量級參考。</p>
+    <p><b>座標</b>：多為概略位置；約 20 筆原表座標缺漏或明顯錯置，改用同場址座標（提示會標註「座標依場址推定」），5 筆無場址可推定者不繪於地球，但仍計入統計。</p>
+    <p><b>北韓 6 次</b>：補充資料，非 PDF 來源。日期、座標、震級與當量為地震學／研究機構估計值（參考 CTBTO、USGS、38 North、各國政府估算），誤差大；6 次合計約 198 千噸（估算）。</p>
+    <p><b>刻意不做</b>：不推算放射性或「等於幾個車諾比」——資料沒有裂變當量比例，無法正確換算。</p>
+  </aside>
+
+  <div class="nk-tip" id="nk-tip" hidden></div>
+  <div class="nk-toast" id="nk-toast" hidden></div>
+
+  <footer class="nk-bar">
+    <div class="nk-marks" id="nk-marks"></div>
+    <div class="nk-ctl">
+      <button id="nk-play" class="nk-round" aria-label="播放／暫停">▶</button>
+      <button id="nk-replay" class="nk-round" aria-label="重播">⟲</button>
+      <div class="nk-speed" id="nk-speed"><button data-v="0.5">0.5x</button><button data-v="1" class="on">1x</button><button data-v="2">2x</button><button data-v="5">5x</button></div>
+      <div class="nk-slider"><input type="range" id="nk-time" min="0" max="1000" value="0" aria-label="時間軸"><div class="nk-ticks" id="nk-ticks"></div></div>
+    </div>
+  </footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
