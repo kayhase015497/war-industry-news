@@ -466,7 +466,7 @@ const TXT = {
     title: '全球核試爆', sub: '1945–2017　2,051 次（PDF 逐次表）＋北韓 6 次（補充）', btnFilter: '篩選', btnInfo: '說明', cum: '累計次數',
     atmLabel: '大氣層／水下累計當量', ugLabel: '地下累計當量', filterH: '篩選', secCountry: '國家（兼圖例，括號為總次數）', secType: '類型',
     catAll: '全部', catAtm: '大氣層／水下', catUg: '地下', secEra: '年代區間', dprk: '顯示北韓補充資料（估計值，非 PDF 來源）', sound: '爆炸音效（預設關閉）',
-    infoH: '資料說明', credit: '資料來源：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945-1998》｜Inspired by Isao Hashimoto',
+    infoH: '資料說明', credit: '製作：張威翔｜資料來源：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945-1998》｜Inspired by Isao Hashimoto',
     docTitle: '全球核試爆互動地球儀 1945–2017',
     info: `<p><b>來源</b>：瑞典國防研究所（FOA）與 SIPRI《Nuclear Explosions 1945–1998》第 4 章逐次資料，經 OCR 解析並逐項驗證。視覺風格受橋本功（Isao Hashimoto）影片《1945–1998》啟發。</p>
     <p><b>次數</b>：PDF 第 2 章總表為 2,052 次，逐次表只有 2,051 列（蘇聯 1972 年地下試爆少 1 列，PDF 自身不一致），本圖以逐次表為準。美國 1,032、蘇聯 714、英國 45、法國 210、中國 45、印度 3、巴基斯坦 2。</p>
@@ -480,7 +480,7 @@ const TXT = {
     title: 'Global Nuclear Tests', sub: '1945–2017 · 2,051 tests (FOA/SIPRI list) + 6 North Korean tests (supplement)', btnFilter: 'Filters', btnInfo: 'About', cum: 'Total tests',
     atmLabel: 'Atmospheric & underwater yield (cum.)', ugLabel: 'Underground yield (cum.)', filterH: 'Filters', secCountry: 'Country (also the legend; shown / total)', secType: 'Type',
     catAll: 'All', catAtm: 'Atmospheric / underwater', catUg: 'Underground', secEra: 'Period', dprk: 'Show North Korea supplement (estimates, not from the PDF)', sound: 'Explosion sound (off by default)',
-    infoH: 'About the data', credit: 'Data: Swedish Defence Research Agency (FOA) & SIPRI, “Nuclear Explosions 1945-1998” | Inspired by Isao Hashimoto',
+    infoH: 'About the data', credit: 'Created by 張威翔 | Data: Swedish Defence Research Agency (FOA) & SIPRI, “Nuclear Explosions 1945-1998” | Inspired by Isao Hashimoto',
     docTitle: 'Global Nuclear Tests Globe 1945–2017',
     info: `<p><b>Source</b>: Swedish Defence Research Agency (FOA) and SIPRI, <i>Nuclear Explosions 1945–1998</i>, chapter 4 (one row per explosion), parsed from OCR text and checked item by item. The visual idea is inspired by Isao Hashimoto’s video “1945–1998”.</p>
     <p><b>Counts</b>: the PDF’s chapter 2 summary table says 2,052 tests, but its detailed list has 2,051 rows (one Soviet underground test in 1972 is missing; the PDF is inconsistent with itself). This globe follows the detailed list: US 1,032, USSR 714, UK 45, France 210, China 45, India 3, Pakistan 2.</p>
