@@ -6,7 +6,7 @@ import re, sys, json, collections
 
 COUNTRIES = {'USA','USSR','UK','FRANCE','CHINA','INDIA','PAKIST'}
 TYPE_RE = re.compile(r'^(ATMOSPH|AIRDROP|BALLOON|ROCKET|TOWER|BARGE|WATERSURFACE|SURFACE|CRATER|UW|UG|SHAFT|TUNNEL|GALLERY|MINE|SHIP|SHAFT/\w+|TUNNEL/\w+|UG/\w+)$')
-NUMFIX = str.maketrans({'o':'0','O':'0','l':'1','I':'1','i':'1','|':'1','S':'5','s':'5','B':'8',',':'.'})
+NUMFIX = str.maketrans({'Q':'0','o':'0','O':'0','l':'1','I':'1','i':'1','|':'1','S':'5','s':'5','B':'8',',':'.'})
 
 def num(tok):
     """OCR 修正後轉浮點；回傳 (值, 是否修正過)"""
@@ -22,7 +22,7 @@ def num(tok):
         return None, True
 
 def looks_num(tok):
-    return re.fullmatch(r'[-+]?[0-9oOlI|]*\.?[0-9oOlI]+', tok) is not None
+    return re.fullmatch(r'[-+]?[0-9oOlIiQ|]*\.?[0-9oOlIiQ]+', tok) is not None
 
 import difflib
 TYPES = ['ATMOSPH','AIRDROP','BALLOON','ROCKET','TOWER','BARGE','WATERSURFACE','SURFACE','CRATER','UW','UG','SHAFT','TUNNEL','GALLERY','MINE','SHIP','SPACE']
@@ -47,6 +47,7 @@ def normalize(s):
     s = s.replace('WATER SU', 'WATERSU')
     return s
 
+VALID_PURPOSE = {'WR','WE','SE','PNE','SAM','FMS','ME','COMBAT','TRANSP'}
 TAIL_RE = re.compile(r"[Fx\d'\\\"`.,;:*]*")
 
 def parse(path):
@@ -79,16 +80,24 @@ def parse(path):
             if f1: fixes.append(('lat', tok[si+1], lat))
             if f2: fixes.append(('lon', tok[si+2], lon))
             k = si+3; nums = []
-            while k < len(tok) and looks_num(tok[k]) and len(nums) < 5:
-                v, f = num(tok[k]); nums.append(v)
-                if f: fixes.append(('num', tok[k], v))
-                k += 1
+            while k < len(tok):
+                t = tok[k].replace(':', '.').replace('Q', '0').replace('S.', '5.')
+                if looks_num(t) or t == '.':
+                    v, f = num(t); nums.append(v)
+                    if f: fixes.append(('num', tok[k], v))
+                    k += 1
+                else:
+                    break
             mb, ms, dep = (nums + [None]*3)[:3]
             ys = nums[3:]
             yl = ys[0] if len(ys) > 0 else None
             yu = ys[1] if len(ys) > 1 else yl
             rest = tok[k:]
             purpose = rest[0]; rest = rest[1:]
+            if purpose not in VALID_PURPOSE and purpose.split('/')[0] not in VALID_PURPOSE:
+                pf = difflib.get_close_matches(purpose, sorted(VALID_PURPOSE), n=1, cutoff=0.4)
+                fixes.append(('purpose', purpose, pf[0] if pf else 'WR'))
+                purpose = pf[0] if pf else 'WR'
             ti = None
             for i, t in enumerate(rest):
                 tt, tf = fuzzy_type(t)
