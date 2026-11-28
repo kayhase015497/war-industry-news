@@ -49,7 +49,8 @@ const totals = COUNTRIES.map((c) => rows.filter((r) => r.country === c.k).length
 const pts = rows.map((r, i) => ({ r, i })).filter((p) => p.r.lat != null);
 
 /* ───────── 狀態 ───────── */
-const state = { t: T_START, playing: false, speed: 1, cat: 'all', era: [1945, 2017], on: COUNTRIES.map(() => true), dprk: true, sound: false, hover: -1, lastT: T_START };
+const qView = new URLSearchParams(location.search).get('view');
+const state = { view: qView === 'globe' ? 'globe' : 'flat', t: T_START, playing: false, speed: 1, cat: 'all', era: [1945, 2017], on: COUNTRIES.map(() => true), dprk: true, sound: false, hover: -1, lastT: T_START };
 const $ = (id) => document.getElementById(id);
 const IS_MOBILE = innerWidth < 760;
 
@@ -93,11 +94,15 @@ const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.Mes
 scene.add(globe);
 
 // 大氣光暈
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.14, 64, 48), new THREE.ShaderMaterial({
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.14, 64, 48), new THREE.ShaderMaterial({
   transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'varying vec3 vN;void main(){float i=pow(.62-dot(vN,vec3(0.,0.,1.)),3.);gl_FragColor=vec4(.25,.45,.85,1.)*i*1.1;}'
-})));
+}));
+scene.add(atmo);
+// 平面地圖（等距圓柱，x=經度/90、y=緯度/90，寬 4 高 2）
+const flatMap = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ map: tex }));
+scene.add(flatMap);
 
 // 星空
 {
@@ -109,26 +114,28 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.14, 64, 48), new THREE.Shade
 
 /* 爆炸點：自訂 shader，閃光＋殘留點 */
 const N = pts.length;
-const aPos = new Float32Array(N * 3), aT0 = new Float32Array(N), aSize = new Float32Array(N), aColor = new Float32Array(N * 3), aShow = new Float32Array(N).fill(1);
+const aFlat = new Float32Array(N * 3), aPos = new Float32Array(N * 3), aT0 = new Float32Array(N), aSize = new Float32Array(N), aColor = new Float32Array(N * 3), aShow = new Float32Array(N).fill(1);
 const tmp = new THREE.Vector3(), col = new THREE.Color();
 pts.forEach(({ r }, j) => {
   ll2v(r.lat, r.lon, 1.004, tmp); aPos.set([tmp.x, tmp.y, tmp.z], j * 3);
+  aFlat.set([r.lon / 90, r.lat / 90, 0.01], j * 3);
   aT0[j] = r.t0;
   aSize[j] = 5.5 + 7.0 * Math.log10(1 + (r.yield_kt || 0));       // 對數尺度：0 → 小點、50 Mt → 約 38px
   col.set(COUNTRIES[r.ci].c); aColor.set([col.r, col.g, col.b], j * 3);
 });
 const geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
+geo.setAttribute('aFlat', new THREE.BufferAttribute(aFlat, 3));
 geo.setAttribute('aT0', new THREE.BufferAttribute(aT0, 1));
 geo.setAttribute('aSize', new THREE.BufferAttribute(aSize, 1));
 geo.setAttribute('aColor', new THREE.BufferAttribute(aColor, 3));
 const showAttr = new THREE.BufferAttribute(aShow, 1); geo.setAttribute('aShow', showAttr);
 geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
-const uni = { uT: { value: T_START }, uFlash: { value: 1 }, uPx: { value: DPR }, uHover: { value: -1 } };
+const uni = { uMode: { value: state.view === 'flat' ? 1 : 0 }, uT: { value: T_START }, uFlash: { value: 1 }, uPx: { value: DPR }, uHover: { value: -1 } };
 const pointsMat = new THREE.ShaderMaterial({
   uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
-    uniform float uT,uFlash,uPx,uHover; attribute float aT0,aSize,aShow; attribute vec3 aColor;
+    uniform float uT,uFlash,uPx,uHover,uMode; attribute float aT0,aSize,aShow; attribute vec3 aColor,aFlat;
     varying vec3 vC; varying float vA,vF,vH;
     void main(){
       float age=uT-aT0; float on=step(0.,age)*aShow;
@@ -136,7 +143,8 @@ const pointsMat = new THREE.ShaderMaterial({
       vF=f; vC=aColor; vH=0.;
       vA=on*(.62+.38*f);
       float sz=aSize*(.72+1.8*f);
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      vec3 P=uMode>.5?aFlat:position;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(P,1.);
       gl_PointSize=on>0.? sz*uPx : 0.;
     }`,
   fragmentShader: `
@@ -161,8 +169,37 @@ function resize() {
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = w / h < 0.8 ? 52 : 38; camera.updateProjectionMatrix();
+  if (state.view === 'flat') fitFlat(false);
+}
+function flatFitDist() { const vis = 2 * Math.tan(camera.fov * Math.PI / 360); return Math.max(2.12 / vis, 4.08 / (vis * camera.aspect)); }
+function fitFlat(reset) {
+  const d = flatFitDist(); controls.maxDistance = d * 1.02;
+  if (reset) { camera.position.set(0, 0, d); controls.target.set(0, 0, 0); } else if (camera.position.z > d) camera.position.z = d;
 }
 addEventListener('resize', resize); resize();
+
+/* ───────── 平面／地球儀切換 ───────── */
+function setView(v) {
+  state.view = v; const flat = v === 'flat';
+  globe.visible = !flat; atmo.visible = !flat; flatMap.visible = flat;
+  uni.uMode.value = flat ? 1 : 0;
+  tween = null; ring.visible = false; tip.hidden = true;
+  controls.target.set(0, 0, 0); camera.up.set(0, 1, 0);
+  if (flat) {
+    controls.enableRotate = false; controls.autoRotate = false; controls.screenSpacePanning = true; controls.minDistance = 0.35;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+    fitFlat(true);
+  } else {
+    controls.enableRotate = true; controls.autoRotate = true; controls.minDistance = 1.12; controls.maxDistance = 4.6;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    camera.position.set(0.9, 1.0, 2.7);
+  }
+  controls.update();
+  updateViewBtn();
+}
+function updateViewBtn() { const vb = document.getElementById('nk-view'); if (vb) vb.textContent = state.view === 'flat' ? (en() ? 'Globe' : '地球儀') : (en() ? 'Flat' : '平面'); }
 
 /* ───────── 篩選 ───────── */
 function applyFilters() {
@@ -189,23 +226,35 @@ function renderCountries() {
 }
 const chipsEl = $('nk-countries');
 const fmtMt = (kt) => { const mt = kt / 1000; return mt >= 100 ? mt.toFixed(0) : mt >= 10 ? mt.toFixed(1) : mt.toFixed(2); };
+const feedEl = $('nk-feed-list'); let lastFeed = '';
+function renderFeed(recent) {
+  const key = recent.map((r) => r.id).join() + LANG;
+  if (key === lastFeed) return; lastFeed = key;
+  feedEl.innerHTML = recent.slice().reverse().map((r) => {
+    const nm = r.name || zhRegion(r.region);
+    const y = r.yield_kt ? (r.yield_kt >= 1000 ? (r.yield_kt / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' Mt' : r.yield_kt.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' kt') : '—';
+    return `<button class="nk-feed-i" data-id="${r.id}"${r.lat == null ? ' disabled' : ''}><i style="background:${COUNTRIES[r.ci].c}"></i><span class="d">${r.date}</span><span class="n">${nm}</span><span class="y">${y}</span></button>`;
+  }).join('');
+}
+feedEl.addEventListener('click', (e) => { const b = e.target.closest('.nk-feed-i'); if (!b) return; const r = rows.find((x) => x.id === b.dataset.id); if (r && r.lat != null) focusOn(r, 1.45); });
 let lastStatKey = '';
 function updateStats(force) {
   const key = state.t.toFixed(2) + (force ? Math.random() : '');
   if (key === lastStatKey) return; lastStatKey = key;
   const cnt = new Array(COUNTRIES.length).fill(0), cntAll = new Array(COUNTRIES.length).fill(0);
-  let atm = 0, ug = 0, tot = 0;
+  let atm = 0, ug = 0, tot = 0; const recent = [];
   for (const r of rows) {
     if (r.t0 > state.t) break;
     cntAll[r.ci]++;
     if (!r.vis) continue;
-    cnt[r.ci]++; tot++;
+    cnt[r.ci]++; tot++; recent.push(r); if (recent.length > 6) recent.shift();
     const e = (r.yield_kt || 0) * r.mult;
     if (r.category === 'atm') atm += e; else ug += e;
   }
   elTotal.textContent = tot.toLocaleString();
   cnt.forEach((n, i) => { statB[i].textContent = n.toLocaleString(); chipN[i].textContent = `${cntAll[i]}/${totals[i]}`; });
   elAtm.textContent = fmtMt(atm); elUg.textContent = fmtMt(ug);
+  renderFeed(recent);
   const y = 1945 + Math.floor(state.t / 12), m = Math.floor(state.t % 12) + 1;
   $('nk-date').textContent = `${y}-${String(m).padStart(2, '0')}`;
 }
@@ -244,9 +293,9 @@ function pick(mx, my) {
   for (let j = 0; j < N; j++) {
     const r = pts[j].r;
     if (!r.vis || r.t0 > state.t) continue;
-    nrm.set(aPos[j * 3], aPos[j * 3 + 1], aPos[j * 3 + 2]).normalize();
-    if (nrm.dot(camDir) < 0.12) continue;          // 背面
-    pr.set(aPos[j * 3], aPos[j * 3 + 1], aPos[j * 3 + 2]).project(camera);
+    const A = state.view === 'flat' ? aFlat : aPos;
+    if (state.view !== 'flat') { nrm.set(A[j * 3], A[j * 3 + 1], A[j * 3 + 2]).normalize(); if (nrm.dot(camDir) < 0.12) continue; }   // 背面
+    pr.set(A[j * 3], A[j * 3 + 1], A[j * 3 + 2]).project(camera);
     const sx = (pr.x + 1) / 2 * W, sy = (1 - pr.y) / 2 * H;
     const d = Math.hypot(sx - mx, sy - my), lim = Math.max(10, aSize[j] * 0.55);
     if (d < lim && d < bd) { bd = d; best = j; }
@@ -271,15 +320,25 @@ host.addEventListener('pointerup', (e) => {
 /* ───────── 相機聚焦 ───────── */
 let tween = null;
 function focusOn(r, dist = 1.45) {
+  controls.autoRotate = false; ring.userData.t = 0; ring.visible = true;
+  if (state.view === 'flat') {
+    const x = r.lon / 90, y = r.lat / 90, d = Math.min(0.95, camera.position.z);
+    tween = { flat: true, t: 0, from: camera.position.clone(), to: new THREE.Vector3(x, y, d), tf: controls.target.clone(), tt: new THREE.Vector3(x, y, 0) };
+    ring.position.set(x, y, 0.015); ring.rotation.set(0, 0, 0);
+    return;
+  }
   const from = camera.position.clone(), to = ll2v(r.lat, r.lon, 1).normalize().multiplyScalar(dist);
   tween = { t: 0, from, to };
-  controls.autoRotate = false;
-  ll2v(r.lat, r.lon, 1.006, ring.position); ring.lookAt(ring.position.clone().multiplyScalar(2)); ring.visible = true; ring.userData.t = 0;
+  ll2v(r.lat, r.lon, 1.006, ring.position); ring.lookAt(ring.position.clone().multiplyScalar(2));
 }
 function stepTween(dt) {
   if (!tween) return;
   tween.t = Math.min(1, tween.t + dt / 1.1);
   const e = tween.t < .5 ? 2 * tween.t * tween.t : 1 - Math.pow(-2 * tween.t + 2, 2) / 2;
+  if (tween.flat) {
+    camera.position.lerpVectors(tween.from, tween.to, e); controls.target.lerpVectors(tween.tf, tween.tt, e);
+    if (tween.t >= 1) tween = null; return;
+  }
   const a = tween.from.clone().normalize(), b = tween.to.clone().normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(a, b).slerp(new THREE.Quaternion(), 1 - e);
   const len = tween.from.length() + (tween.to.length() - tween.from.length()) * e;
@@ -394,8 +453,12 @@ function frame(now) {
   uni.uT.value = state.t;
   uni.uFlash.value = Math.max(0.35, 0.85 * state.speed);
   stepTween(dt);
-  if (ring.visible) { ring.userData.t += dt; const k = ring.userData.t; ring.scale.setScalar(1 + Math.sin(k * 5) * 0.12); ring.material.opacity = Math.max(0, 0.9 - k * 0.12); if (k > 7) ring.visible = false; ring.lookAt(ring.position.clone().multiplyScalar(2)); }
+  if (ring.visible) { ring.userData.t += dt; const k = ring.userData.t; ring.scale.setScalar((state.view === 'flat' ? camera.position.z / 1.45 : 1) * (1 + Math.sin(k * 5) * 0.12)); ring.material.opacity = Math.max(0, 0.9 - k * 0.12); if (k > 7) ring.visible = false; if (state.view !== 'flat') ring.lookAt(ring.position.clone().multiplyScalar(2)); }
   controls.update();
+  if (state.view === 'flat') {      // 限制平移範圍
+    const tx = Math.max(-2, Math.min(2, controls.target.x)) - controls.target.x, ty = Math.max(-1, Math.min(1, controls.target.y)) - controls.target.y;
+    if (tx || ty) { controls.target.x += tx; controls.target.y += ty; camera.position.x += tx; camera.position.y += ty; }
+  }
   renderer.render(scene, camera);
 }
 const TXT = {
@@ -428,15 +491,18 @@ const TXT = {
     <p><b>Deliberately not included</b>: no radioactivity calculation or “equal to N Chernobyls”. The data has no fission-yield fraction, so such conversions would be wrong.</p>`
   }
 };
+TXT.zh.feedH = '最新試爆'; TXT.en.feedH = 'Latest tests';
 function applyLang() {
   const T = TXT[LANG];
   document.documentElement.lang = en() ? 'en' : 'zh-Hant'; document.title = T.docTitle;
   document.querySelectorAll('[data-t]').forEach((el) => { if (T[el.dataset.t] != null) el.textContent = T[el.dataset.t]; });
   $('nk-info-body').innerHTML = T.info;
   $('nk-lang').textContent = en() ? '中文' : 'EN';
+  lastFeed = ''; updateViewBtn();
   renderCountries(); renderMarks(); renderTicks(); syncFilterUI(); updateStats(true); tip.hidden = true;
 }
+$('nk-view').addEventListener('click', () => setView(state.view === 'flat' ? 'globe' : 'flat'));
 $('nk-lang').addEventListener('click', () => { LANG = en() ? 'zh' : 'en'; try { localStorage.setItem('nk-lang', LANG); } catch { /* 不儲存 */ } applyLang(); });
-renderCountries(); applyFilters(); applyLang();
+setView(state.view); renderCountries(); applyFilters(); applyLang();
 requestAnimationFrame(frame);
 window.__nk = { state, rows, setTime, setPlaying, applyFilters, camera, focusOn }; // 除錯／測試用
