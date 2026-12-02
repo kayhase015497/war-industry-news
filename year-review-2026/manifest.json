@@ -360,6 +360,10 @@
     "kenya_lokichar_oil_export_20261202": {
       "category": "energy",
       "shortTitle": "肯亞開始出口原油"
+    },
+    "drc_cobalt_egc_monopoly_20261202": {
+      "category": "minerals",
+      "shortTitle": "剛果金鈷礦：EGC壟斷與出口暫停令"
     }
   },
   "seriesLabels": {
