@@ -50,7 +50,7 @@ const pts = rows.map((r, i) => ({ r, i })).filter((p) => p.r.lat != null);
 
 /* ───────── 狀態 ───────── */
 const qView = new URLSearchParams(location.search).get('view');
-const state = { view: qView === 'globe' ? 'globe' : 'flat', t: T_START, playing: false, speed: 1, cat: 'all', era: [1945, 2017], on: COUNTRIES.map(() => true), dprk: true, sound: false, hover: -1, lastT: T_START };
+const state = { view: qView === 'globe' ? 'globe' : 'flat', t: T_START, playing: false, speed: 5, cat: 'all', era: [1945, 2017], on: COUNTRIES.map(() => true), dprk: true, sound: false, hover: -1, lastT: T_START };
 const $ = (id) => document.getElementById(id);
 const IS_MOBILE = innerWidth < 760;
 
