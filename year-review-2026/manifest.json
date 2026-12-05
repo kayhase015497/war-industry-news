@@ -368,6 +368,11 @@
     "nz_kakapo_population_325_20261204": {
       "category": "disaster",
       "shortTitle": "卡卡波鸚鵡族群突破325隻"
+    },
+    "qatar_north_field_hormuz_delay_20261205": {
+      "category": "energy",
+      "shortTitle": "卡達北方氣田擴建受荷莫茲航運中斷拖累",
+      "series": "iran-gulf"
     }
   },
   "seriesLabels": {
