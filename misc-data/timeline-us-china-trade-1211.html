@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時間軸｜美中關稅戰到貿易休兵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0b0f1a;
+  --surface: #0f1524;
+  --raised:  #151d30;
+  --border:  #1f2b42;
+  --accent:  #c4a24f;
+  --text:    #e3dccb;
+  --sub:     #8fa0ba;
+  --muted:   #5b6d88;
+
+  --c-esc: #e66060;   /* 關稅升級 */
+  --c-tru: #4cc38a;   /* 休兵緩和 */
+  --c-ctl: #e8a23c;   /* 出口管制 */
+  --c-sum: #5aa2f2;   /* 峰會 */
+  --c-leg: #a384ee;   /* 司法 */
+
+  --f-serif: 'Noto Serif TC','Songti TC','Georgia',serif;
+  --f-sans:  'Noto Sans TC','PingFang TC','Hiragino Sans CNS','Microsoft JhengHei',sans-serif;
+  --f-mono:  'Space Mono','Menlo','Consolas',monospace;
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tl-root { max-width: 820px; margin: 0 auto; padding: 32px 24px 56px; }
+
+/* ── Header ───────────────────────────── */
+.tl-header { margin-bottom: 34px; }
+
+.tl-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--f-mono); font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+}
+.tl-eyebrow::before { content: ''; width: 20px; height: 1.5px; background: var(--accent); }
+
+.tl-h1 {
+  font-family: var(--f-serif);
+  font-size: clamp(21px, 4.6vw, 32px);
+  line-height: 1.25; letter-spacing: -.005em;
+  text-wrap: balance; margin-bottom: 18px;
+}
+
+.tl-status {
+  display: flex; flex-wrap: wrap;
+  border: 1px solid var(--border); border-radius: 5px; overflow: hidden;
+  font-family: var(--f-mono); font-size: 10.5px;
+}
+.tl-s-cell {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; color: var(--sub);
+  border-right: 1px solid var(--border);
+}
+.tl-s-cell:last-child { border-right: 0; }
+.tl-s-hot { color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+.tl-pulse {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  animation: tl-blink 1.8s ease-in-out infinite;
+}
+@keyframes tl-blink { 50% { opacity: .3; transform: scale(.75); } }
+
+/* ── Legend ───────────────────────────── */
+.tl-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px;
+  font-family: var(--f-mono); font-size: 10px; color: var(--sub);
+}
+.tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tl-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
+
+/* ── Feed ─────────────────────────────── */
+.tl-feed { position: relative; padding-left: 92px; }
+.tl-feed::before {
+  content: ''; position: absolute; left: 76px; top: 6px; bottom: 10px; width: 1.5px;
+  background: linear-gradient(to bottom, var(--accent), rgba(196,162,79,.35) 55%, transparent);
+}
+
+.tl-year {
+  position: relative; margin: 6px 0 14px;
+  font-family: var(--f-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: .14em; color: var(--accent);
+}
+.tl-year:not(:first-child) { margin-top: 26px; }
+.tl-year::before {              /* year tick across the spine */
+  content: ''; position: absolute; left: -22px; top: 50%; width: 13px; height: 1.5px;
+  background: var(--accent);
+}
+
+.tl-entry { position: relative; margin-bottom: 12px; }
+.tl-when {
+  position: absolute; left: -92px; top: 13px; width: 58px; text-align: right;
+  font-family: var(--f-mono); font-size: 11px; line-height: 1.3; color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.tl-when small { display: block; font-size: 9px; color: var(--muted); font-family: var(--f-sans); }
+
+.tl-dot {
+  position: absolute; left: -22px; top: 16px; width: 10px; height: 10px;
+  margin-left: -5px; border-radius: 50%;
+  background: var(--k); border: 2px solid var(--bg);
+}
+
+.tl-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px 15px 12px;
+}
+.tl-tag {
+  display: inline-block; margin-bottom: 6px; padding: 2px 7px; border-radius: 3px;
+  font-family: var(--f-sans); font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  color: var(--k); background: color-mix(in srgb, var(--k) 15%, transparent);
+}
+.tl-headline {
+  font-size: clamp(13.5px, 2vw, 15px); font-weight: 700; line-height: 1.45;
+  margin-bottom: 4px; text-wrap: balance;
+}
+.tl-summary { font-size: 13px; color: var(--sub); line-height: 1.8; }
+
+.tl-entry[data-t="esc"] { --k: var(--c-esc); }
+.tl-entry[data-t="tru"] { --k: var(--c-tru); }
+.tl-entry[data-t="ctl"] { --k: var(--c-ctl); }
+.tl-entry[data-t="sum"] { --k: var(--c-sum); }
+.tl-entry[data-t="leg"] { --k: var(--c-leg); }
+.tl-legend [data-t="esc"] { --k: var(--c-esc); }
+.tl-legend [data-t="tru"] { --k: var(--c-tru); }
+.tl-legend [data-t="ctl"] { --k: var(--c-ctl); }
+.tl-legend [data-t="sum"] { --k: var(--c-sum); }
+.tl-legend [data-t="leg"] { --k: var(--c-leg); }
+
+/* 即將發生：品牌金、虛線卡片、空心節點 */
+.tl-entry[data-t="next"] { --k: var(--accent); }
+.tl-entry[data-t="next"] .tl-card {
+  border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.tl-entry[data-t="next"] .tl-dot { background: var(--bg); border: 2px solid var(--accent); width: 12px; height: 12px; margin-left: -6px; top: 15px; }
+.tl-entry[data-t="next"] .tl-when { color: var(--accent); }
+
+.tl-footer {
+  margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px;
+  font-family: var(--f-mono); font-size: 9.5px; color: var(--muted);
+}
+
+/* ── Mobile ───────────────────────────── */
+@media (max-width: 560px) {
+  .tl-root { padding: 22px 16px 40px; }
+  .tl-feed { padding-left: 26px; }
+  .tl-feed::before { left: 5px; }
+  .tl-year::before { left: -26px; width: 11px; }
+  .tl-dot { left: -21px; top: 6px; }
+  .tl-entry[data-t="next"] .tl-dot { top: 5px; }
+  .tl-when {
+    position: static; width: auto; text-align: left; margin-bottom: 4px; padding-left: 2px;
+  }
+  .tl-when small { display: inline; margin-left: 6px; }
+  .tl-s-cell { padding: 6px 10px; font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .tl-pulse { animation: none; } }
+</style>
+</head>
+<body>
+<div class="tl-root" id="tl-root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  編輯區：最新事件放最上方。type：esc 關稅升級 / tru 休兵緩和 /
+//  ctl 出口管制 / sum 峰會 / leg 司法 / next 即將發生
+// ═══════════════════════════════════════════════════════════════
+const TL = {
+  eyebrow: "貿易戰回顧",
+  title:   "美中從關稅戰走到休兵：\n22個月的關鍵時刻",
+  status:  "習川會在即",
+  range:   "2025.02 – 2026.12",
+  deadline:"休兵將於1月到期",
+  source:  "路透社",
+  labels: { esc:"關稅升級", tru:"休兵緩和", ctl:"出口管制", sum:"峰會", leg:"司法", next:"即將登場" },
+
+  events: [
+    { when:"2026.12", type:"next",
+      headline:"習近平將在G20場邊與川普會面，談如何延續休兵",
+      summary:"G20領袖峰會在美國佛州舉行，習近平將在場邊與川普會面，商討如何讓將於1月到期的脆弱貿易休兵持續下去。" },
+
+    { when:"2026.11", sub:"APEC", type:"sum",
+      headline:"習川在深圳APEC場邊會面，中方說明避談休兵",
+      summary:"兩人在中國科技重鎮深圳的亞太經合會（APEC）領袖峰會場邊會面。中方的會後說明未提及貿易休兵、中國的農產品承諾、稀土、晶片管制，以及輝達（Nvidia）醜聞。" },
+
+    { when:"2026.11", sub:"月內", type:"tru",
+      headline:"履行9月協議，關稅休兵延長兩個月",
+      summary:"美中官員也舉行貿易委員會首次正式會議。" },
+
+    { when:"2026.09", type:"sum",
+      headline:"川普在白宮接待習近平，分析人士稱峰會陷入「僵局」",
+      summary:"雙方同意調降價值600億美元非敏感商品的關稅，更廣泛貿易協議的期限延至明年。" },
+
+    { when:"2026.07", type:"esc",
+      headline:"美國對60個貿易夥伴課徵新的12.5%關稅，中國在列",
+      summary:"理由是多國未能遏止強迫勞動產品進口。" },
+
+    { when:"2026.05", type:"sum",
+      headline:"川普訪問北京，雙方宣布成立貿易與投資委員會",
+      summary:"川普與習近平舉行峰會，中國同意採購波音客機與美國農產品。" },
+
+    { when:"2026.02", type:"leg",
+      headline:"美國最高法院裁定緊急關稅違法",
+      summary:"判決推翻對中國的芬太尼關稅與對等關稅制度。川普改依另一項法規，課徵暫時性10%全球關稅。" },
+
+    { when:"2025.10", sub:"稍後", type:"sum",
+      headline:"川習在南韓會談，達成貿易休兵",
+      summary:"川普同意調降關稅；北京則取締芬太尼前驅物、恢復採購黃豆，並暫停稀土出口管制。" },
+
+    { when:"2025.10", type:"ctl",
+      headline:"中國擴大稀土出口管制，川普加徵100%關稅回敬",
+      summary:"川普並對關鍵軟體實施出口管制，同時威脅限制波音零組件。" },
+
+    { when:"2025.08", type:"tru",
+      headline:"關稅暫停期再延長90天",
+      summary:"5月日內瓦會談後的暫停期，在8月再延長90天。" },
+
+    { when:"2025.05", type:"tru",
+      headline:"日內瓦會談後暫停90天，雙方大幅降稅",
+      summary:"美國對中國商品關稅由145%降至30%，中國對美國商品關稅由125%降至10%。" },
+
+    { when:"2025.04", type:"esc",
+      headline:"「解放日」全面關稅，雙方關稅一路飆到125%",
+      summary:"川普對中國課34%（4月9日生效），中國以同幅度反制。美方關稅升至84%再到125%，中方同樣升至84%再到125%。北京也限制稀土出口，並提醒國民避免赴美旅遊。" },
+
+    { when:"2025.03", type:"esc",
+      headline:"芬太尼關稅加倍至20%，中國報復美國農產品",
+      summary:"中國對美國農產品課徵10%至15%關稅，衝擊210億美元出口。" },
+
+    { when:"2025.02", type:"esc",
+      headline:"川普重返白宮，對中國商品加徵10%關稅",
+      summary:"理由是芬太尼與移民問題。中國對美國煤炭、液化天然氣、原油與汽車課稅，並限制5種攸關國防與潔淨能源的金屬出口。" }
+  ]
+};
+// ═══════════════════════════════════════════════════════════════
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function render() {
+  const { eyebrow, title, status, range, deadline, source, labels, events } = TL;
+
+  const legend = ['esc','tru','ctl','sum','leg']
+    .map(k => `<span data-t="${k}"><i></i>${esc(labels[k])}</span>`).join('');
+
+  const header = `
+  <header class="tl-header">
+    <div class="tl-eyebrow">${esc(eyebrow)}</div>
+    <h1 class="tl-h1">${esc(title).replace(/\n/g,"<br>")}</h1>
+    <div class="tl-status">
+      <div class="tl-s-cell tl-s-hot"><span class="tl-pulse"></span>${esc(status)}</div>
+      <div class="tl-s-cell">${esc(range)}</div>
+      <div class="tl-s-cell">${esc(deadline)}</div>
+      <div class="tl-s-cell">${events.length} 個節點</div>
+    </div>
+    <div class="tl-legend">${legend}</div>
+  </header>`;
+
+  let lastYear = null;
+  const rows = events.map(ev => {
+    const year = ev.when.slice(0, 4);
+    const divider = year !== lastYear ? `<div class="tl-year">${year}</div>` : '';
+    lastYear = year;
+    return `${divider}
+    <div class="tl-entry" data-t="${esc(ev.type)}">
+      <div class="tl-when">${esc(ev.when.slice(5))}${ev.sub ? `<small>${esc(ev.sub)}</small>` : ''}</div>
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <span class="tl-tag">${esc(labels[ev.type] || ev.type)}</span>
+        <div class="tl-headline">${esc(ev.headline)}</div>
+        <div class="tl-summary">${esc(ev.summary)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tl-root').innerHTML = header +
+    `<div class="tl-feed">${rows}</div>` +
+    `<footer class="tl-footer"><span>資料來自${esc(source)}回顧</span><span>戰爭即工業力｜交錯地帶</span></footer>`;
+}
+render();
+</script>
+</body>
+</html>
