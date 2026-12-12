@@ -124,6 +124,44 @@ war-industry-news/
   style="border:none;max-width:100%"></iframe>
 ```
 
+## 戰場／資源地圖製作流程（war-map，最常見的工作）
+
+使用者貼上新聞稿（文字或截圖）→ 做成 `siterep.html?d=<slug>` 地圖。範例可參考 `war-map/data/` 內近期檔案。
+
+### 步驟
+1. 建立 `war-map/data/<主題>_<YYYYMMDD>.json`（日期＝新聞日；稿件沒寫日期就用當天），用 `python3 -I -c "import json; json.load(open(...))"` 驗證。
+2. 用 Playwright 載入 `http://localhost:8768/war-map/siterep.html?d=<slug>` 截圖確認（桌機 1200×760、手機 iPhone 13）。沙盒擋 cdnjs／OSM 底圖，需把 Leaflet 改走 `npm pack leaflet@1.9.4` 的本機檔，底圖不會載入屬正常。
+3. 登錄到 `year-review-2026/manifest.json`（`maps.<slug>` 設 `category`：conflict／military／energy／minerals／corridor／disaster／reference；有戰役鏈再加 `series`），然後 `cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`。
+4. commit → push → 開 PR。**merge 等使用者說「merge」才做**（預設 squash；使用者說「不用 squash」就用 plain merge）；使用者若明講「做好直接 PR Merge」才一氣呵成。
+5. 回報時附：內容摘要、「請注意」（示意範圍、概略座標、稿件未提供的資訊）、嵌入碼，最後問要不要 merge。
+
+### 嵌入碼格式
+```html
+<figure style="margin:0">
+  <iframe src="https://kayhase015497.github.io/war-industry-news/war-map/siterep.html?d=<slug>" width="100%" height="600" style="border:none;display:block" loading="lazy" allowfullscreen title="…地圖"></iframe>
+  <figcaption style="font-size:0.8em;color:#666;margin-top:4px">主題(日期)｜底圖 © OpenStreetMap｜來源:…、張威翔製圖</figcaption>
+</figure>
+```
+
+### JSON 格式重點（`siterep.html`）
+- 頂層：`meta`（title／titleEn／subtitle／date／status／theme／sources）、`map`、`infoPanel`、`polygons`、`lines`、`locations`、`legend`；`polygons`／`lines` 沒有也要給 `[]`。
+- `meta.status`：breaking／ongoing／resolved／resource／reference；`meta.theme`：orange／blue／red／green（使用者會指定「UI 紅色系」等）。
+- 座標一律 `[lat, lng]`。標記 `type`：confirmed（紅色脈衝）、capital／city（黃）、possible（藍）、other（綠）；可加 `shape`（triangle／square／circle）。
+- 多邊形：`points`、`fillColor`、`fillOpacity`、`borderColor`、`borderWeight`；線：`points`、`color`、`weight`、`dashArray`；兩者皆可帶 `popup`（title／tag／tagClass／desc／source）。
+- **視野**：桌機只要有 `map.bounds` 就用 `fitBounds`（`center`／`zoom` 被忽略）；手機用 `map.mobile.{center,zoom}`。要指定初始鏡頭就調 `bounds`。
+- 內容要精簡時（使用者說「字不用太多」）資訊面板只留 2～3 段。
+
+### 內容與用語慣例
+- 繁體中文；現今的中華人民共和國用「中國大陸」或「大陸」，不單用「中國」；葉門 Houthi 稱「青年運動」；採台灣慣用國名（喬治亞、亞塞拜然…）；人名、地名優先用使用者稿件裡的譯名，使用者說「人名翻譯用我的」就完全照用。
+- 精確位置稿件沒給時，一律標「⚠️ 座標為概略位置」；範圍、路線、分區若為推測，彈窗與圖例都寫「示意」，不要畫得像官方邊界；稿件沒提到的資訊（運輸路線、發射點等）不要自行補寫，截斷的稿件只整理看得到的部分。
+- 使用者要求「實心填充」國境／省／礦區時用 `polygons`；要區分的區域用不同色塊與圖例。
+- 國界、行政區資料：Natural Earth admin1（`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson`，約 40 MB，放暫存目錄）或 npm `world-atlas`；用 shapely 簡化（本機以 `python3.13` 才有 shapely）；舊省界可能與現行行政區不同（例如剛果舊加丹加省），需註明。
+
+### Git 與部署注意
+- 在 Claude Code session 指定的 branch 開發；上一個 PR 還沒 merge 時，新工作會疊在同一個 PR 上，需更新 PR 標題與說明。
+- GitHub 內建 MCP 工具已停用，改用 `gh api`（REST；`gh pr` 之類走 GraphQL 的指令不能用）。commit 與 PR 末尾附 Claude 署名（依 session 提示）。
+- Pages 部署偶爾出現「Multiple artifacts named github-pages」或「Fetching artifact metadata failed」：這是 GitHub 端暫時性問題，不要連按 Re-run（會越重跑越卡）；改用新的 push 觸發。Claude 無權限重跑或 dispatch workflow（403）。
+
 ## 年度特輯：全球戰區地球儀
 
 - **網址**：`/year-review-2026/dist/index.html`（內嵌建議 `height="600"`；`?debug=1` 顯示後端／FPS，`?renderer=webgl|webgpu|none` 強制後端）
