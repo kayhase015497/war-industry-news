@@ -15,9 +15,6 @@ body.srb-body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',
 .srb-sub{color:var(--mute);margin-top:4px}
 .srb-warn{margin-top:14px;background:rgba(237,161,0,.1);border:1px solid rgba(237,161,0,.45);border-radius:12px;padding:10px 14px}
 .srb-warn b{color:var(--gold)}
-.srb-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
-.srb-tg{font:inherit;font-size:18px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:#fff;cursor:pointer}
-.srb-legend{color:var(--mute)}
 
 .srb-sec{font-family:'Space Mono',monospace;color:var(--mute);margin:28px 0 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .srb-sec em{font-style:normal;font-family:'Noto Sans TC',sans-serif;font-weight:700;color:#fff}
@@ -37,17 +34,8 @@ body.srb-body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',
 .srb-lk a::after{content:" ↗";color:var(--mute);font-weight:400}
 .srb-lk a:hover{text-decoration:underline}
 .srb-none{color:var(--mute)}
-.srb-st{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;font-size:18px;white-space:nowrap}
-.srb-st.ok{background:rgba(27,175,122,.2);color:#6fdcb3}
-.srb-st.no{background:rgba(237,161,0,.18);color:#f5d27a}
-.srb-st.nl{background:rgba(91,103,132,.3);color:var(--text)}
 .srb-lk{display:block}
-.srb-lk .srb-st{margin:6px 0 0;display:inline-block}
-body.hide-st .srb-st,body.hide-st .srb-legend{display:none}
-
-details.srb-more{margin-top:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
-details.srb-more summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;color:#fff}
-details.srb-more summary::-webkit-details-marker{display:none}
+.srb-lk details.srb-more summary::-webkit-details-marker{display:none}
 details.srb-more[open] .chev{transform:rotate(180deg)}
 .srb-more .chev{color:var(--mute);transition:transform .15s}
 .srb-more ul{list-style:none;padding:0 16px 14px;display:grid;gap:10px}
@@ -75,48 +63,43 @@ details.srb-more[open] .chev{transform:rotate(180deg)}
 
 <div class="srb-warn"><b>目前進度：</b>新政府尚未正式組閣完成，相關政策仍屬宣布階段，尚未全面實施。</div>
 
-<div class="srb-tools">
-  <button class="srb-tg" id="srb-tg" type="button">隱藏核對狀態</button>
-  <span class="srb-legend"><span class="srb-st ok" style="margin:0">搜尋可見</span> 網頁搜尋找得到該網址或標題，尚未開啟全文核對　<span class="srb-st no" style="margin:0">搜尋未見</span> 搜尋沒找到，不代表不存在</span>
-</div>
-
 <div class="srb-sec"><em>一、宣布停止對以色列武器出口、認定加薩戰爭為種族滅絕</em></div>
 <div class="srb-card">
   <div class="srb-head"><span>媒體・日期</span><span>報導內容</span><span>連結</span></div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">1</span><span class="srb-o">Al Jazeera</span><span class="srb-d">2026.12.05</span></div>
       <div class="srb-sm">學生名單代表團拜會巴勒斯坦駐塞大使 al-Namour：未來政府將暫停對以色列市場的武器生產、停止武器與軍備出口，並主張認定加薩戰爭為種族滅絕。</div>
-      <div class="srb-lk"><a href="https://www.aljazeera.com/news/2026/12/5/serbias-next-govt-to-stop-arms-exports-to-israel-says-student-movement" target="_blank" rel="noopener">Serbia’s next gov’t to stop arms exports to Israel, says student movement</a><span class="srb-st ok">搜尋可見</span></div>
+      <div class="srb-lk"><a href="https://www.aljazeera.com/news/2026/12/5/serbias-next-govt-to-stop-arms-exports-to-israel-says-student-movement" target="_blank" rel="noopener">Serbia’s next gov’t to stop arms exports to Israel, says student movement</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">2</span><span class="srb-o">The Jerusalem Post</span><span class="srb-d">2026.12.07</span></div>
       <div class="srb-sm">新當選議員赴巴勒斯坦大使館，表明終止對以色列武器出口與相關生產；質疑以色列是否即將失去最親近的歐洲夥伴之一。</div>
-      <div class="srb-lk"><a href="https://www.jpost.com/israel-news/article-917385" target="_blank" rel="noopener">Serbia-Israel cooperation at risk after ousting of Vucic</a><span class="srb-st ok">搜尋可見</span></div>
+      <div class="srb-lk"><a href="https://www.jpost.com/israel-news/article-917385" target="_blank" rel="noopener">Serbia-Israel cooperation at risk after ousting of Vucic</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">3</span><span class="srb-o">Middle East Eye</span><span class="srb-d">2026.11.17</span></div>
       <div class="srb-sm">學生名單代表 Filip Ubović 宣布終止對以色列武器貿易、結束以色列相關無人機組裝計畫，標誌與武契奇時期軍火合作的重大轉變。</div>
-      <div class="srb-lk"><a href="https://www.middleeasteye.net/news/serbia-student-list-vows-halt-arms-trade-israel-signalling-break-vucic" target="_blank" rel="noopener">Serbia’s Student List vows to halt arms trade with Israel, signalling a break with Vucic</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-lk"><a href="https://www.middleeasteye.net/news/serbia-student-list-vows-halt-arms-trade-israel-signalling-break-vucic" target="_blank" rel="noopener">Serbia’s Student List vows to halt arms trade with Israel, signalling a break with Vucic</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">4</span><span class="srb-o">Vreme（塞爾維亞）</span><span class="srb-d">2026.12.05</span></div>
       <div class="srb-sm">確認學生運動代表團與巴勒斯坦大使會面，傳達未來政府將改變對巴勒斯坦政策、停止武器與軍備出口，並將巴勒斯坦人遭遇標示為種族滅絕。</div>
-      <div class="srb-lk"><span class="srb-none">原資料未附連結</span><span class="srb-st nl">無連結</span></div>
+      <div class="srb-lk"><span class="srb-none">—</span></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">5</span><span class="srb-o">IBTimes UK</span><span class="srb-d">2026.12.06</span></div>
       <div class="srb-sm">學生名單結束14年執政黨統治後，宣布因加薩「種族滅絕」指控停止對以色列武器出口。</div>
-      <div class="srb-lk"><a href="https://www.ibtimes.co.uk/serbia-incoming-government-halt-arms-exports-israel-1836920" target="_blank" rel="noopener">Serbia&#x27;s Students End 14 Years of SNS Rule and Vow to Halt Arms Exports to Israel</a><span class="srb-st ok">搜尋可見</span></div>
+      <div class="srb-lk"><a href="https://www.ibtimes.co.uk/serbia-incoming-government-halt-arms-exports-israel-1836920" target="_blank" rel="noopener">Serbia&#x27;s Students End 14 Years of SNS Rule and Vow to Halt Arms Exports to Israel</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">＋</span><span class="srb-o">B92（英文）</span><span class="srb-tag">轉載 JPost</span><span class="srb-d">—</span></div>
-      <div class="srb-sm"><span class="srb-none">原資料無摘要</span></div>
-      <div class="srb-lk"><a href="https://www.b92.net/english/politics/291679/jp-serbias-new-government-signals-a-shift-in-relations-with-israel/vest" target="_blank" rel="noopener">JP: Serbia&#x27;s new Government signals a shift in relations with Israel</a><span class="srb-st ok">搜尋可見</span></div>
+      <div class="srb-sm"><span class="srb-none">—</span></div>
+      <div class="srb-lk"><a href="https://www.b92.net/english/politics/291679/jp-serbias-new-government-signals-a-shift-in-relations-with-israel/vest" target="_blank" rel="noopener">JP: Serbia&#x27;s new Government signals a shift in relations with Israel</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">＋</span><span class="srb-o">Serbian Monitor</span><span class="srb-tag">轉載 JPost</span><span class="srb-d">—</span></div>
-      <div class="srb-sm"><span class="srb-none">原資料無摘要</span></div>
-      <div class="srb-lk"><a href="https://www.serbianmonitor.com/en/the-jerusalem-post-on-serbia-is-israel-losing-its-closest-european-partner/" target="_blank" rel="noopener">The Jerusalem Post on Serbia: Is Israel losing its closest European partner?</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-sm"><span class="srb-none">—</span></div>
+      <div class="srb-lk"><a href="https://www.serbianmonitor.com/en/the-jerusalem-post-on-serbia-is-israel-losing-its-closest-european-partner/" target="_blank" rel="noopener">The Jerusalem Post on Serbia: Is Israel losing its closest European partner?</a></div>
     </div>
 </div>
 <details class="srb-more">
@@ -137,32 +120,32 @@ details.srb-more[open] .chev{transform:rotate(180deg)}
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">1</span><span class="srb-o">B92（塞爾維亞）</span><span class="srb-d">2026.12.08</span></div>
       <div class="srb-sm">國會議長 Aleksandar Čupić 接見伊朗大使 Mohammad Sadeq Fazli，同意加強雙邊關係與各層級議會合作；伊朗重申不承認科索沃與梅托希亞，強調尊重主權與領土完整。</div>
-      <div class="srb-lk"><a href="https://www.b92.net/info/politika/291752/cupic-razgovarao-sa-ambasadorom-irana-principijelna-pozicija-po-pitanju-kosova-i-metohije-ostaje-ista/vest" target="_blank" rel="noopener">Čupić razgovarao sa ambasadorom Irana: Principijelna pozicija po pitanju Kosova i Metohije ostaje ista</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-lk"><a href="https://www.b92.net/info/politika/291752/cupic-razgovarao-sa-ambasadorom-irana-principijelna-pozicija-po-pitanju-kosova-i-metohije-ostaje-ista/vest" target="_blank" rel="noopener">Čupić razgovarao sa ambasadorom Irana: Principijelna pozicija po pitanju Kosova i Metohije ostaje ista</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">2</span><span class="srb-o">Kurir</span><span class="srb-d">2026.12.08</span></div>
       <div class="srb-sm">雙方就雙邊關係與議會合作交換意見，同意繼續並強化各層級議會合作；伊朗重申支持塞爾維亞主權與領土完整、不承認科索沃。</div>
-      <div class="srb-lk"><a href="https://www.kurir.rs/vesti/politika/10185677/cupic-razgovarao-sa-ambasadorom-irana" target="_blank" rel="noopener">Čupić razgovarao sa ambasadorom Irana</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-lk"><a href="https://www.kurir.rs/vesti/politika/10185677/cupic-razgovarao-sa-ambasadorom-irana" target="_blank" rel="noopener">Čupić razgovarao sa ambasadorom Irana</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">3</span><span class="srb-o">Euronews Serbia</span><span class="srb-d">2026.12.08</span></div>
       <div class="srb-sm">重點包括強化雙邊關係、延續並擴充兩國議會合作（友好議員團、常設代表團與工作機構）；伊朗大使重申不承認科索沃。</div>
-      <div class="srb-lk"><a href="https://www.euronews.rs/srbija/politika/255633/cupic-i-fazli-o-saradnji-srbije-i-irana/vest" target="_blank" rel="noopener">Čupić i Fazli o saradnji Srbije i Irana</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-lk"><a href="https://www.euronews.rs/srbija/politika/255633/cupic-i-fazli-o-saradnji-srbije-i-irana/vest" target="_blank" rel="noopener">Čupić i Fazli o saradnji Srbije i Irana</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">4</span><span class="srb-o">N1（塞爾維亞）</span><span class="srb-d">2026.12.08</span></div>
       <div class="srb-sm">Čupić 分別會晤包括伊朗大使在內的多國大使；伊朗方面強調不改變對科索沃立場，雙方同意加強雙邊與議會合作。</div>
-      <div class="srb-lk"><span class="srb-none">原資料未附連結</span><span class="srb-st nl">無連結</span></div>
+      <div class="srb-lk"><span class="srb-none">—</span></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">5</span><span class="srb-o">Ballkani／KOHA.net</span><span class="srb-d">2026.12.08–09</span></div>
       <div class="srb-sm">伊朗大使向新任國會議長確認，德黑蘭不會改變不承認科索沃的立場；雙方強調尊重國際法、主權與領土完整，並同意加強議會合作。</div>
-      <div class="srb-lk"><a href="https://ballkani.info/en/2026/12/iran-confirms-serbia-change-position-kosovo/" target="_blank" rel="noopener">Iran confirms to Serbia that it will not change its position on Kosovo</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-lk"><a href="https://ballkani.info/en/2026/12/iran-confirms-serbia-change-position-kosovo/" target="_blank" rel="noopener">Iran confirms to Serbia that it will not change its position on Kosovo</a></div>
     </div>
     <div class="srb-row">
       <div class="srb-src"><span class="srb-n">＋</span><span class="srb-o">Serbian News Media</span><span class="srb-d">—</span></div>
-      <div class="srb-sm"><span class="srb-none">原資料無摘要</span></div>
-      <div class="srb-lk"><a href="https://snm.rs/cupic-i-ambasador-irana-razgovarali-o-nastavku-parlamentarne-saradnje/" target="_blank" rel="noopener">Čupić i ambasador Irana razgovarali o nastavku parlamentarne saradnje</a><span class="srb-st no">搜尋未見</span></div>
+      <div class="srb-sm"><span class="srb-none">—</span></div>
+      <div class="srb-lk"><a href="https://snm.rs/cupic-i-ambasador-irana-razgovarali-o-nastavku-parlamentarne-saradnje/" target="_blank" rel="noopener">Čupić i ambasador Irana razgovarali o nastavku parlamentarne saradnje</a></div>
     </div>
 </div>
 <details class="srb-more">
@@ -173,16 +156,11 @@ details.srb-more[open] .chev{transform:rotate(180deg)}
   <div class="nt">網頁搜尋沒有找到 Čupić 與 Fazli 會晤本身的報導。</div>
 </details>
 
-<div class="srb-foot">報導摘要依提供之整理，連結為提供的原始網址；「核對狀態」僅表示網頁搜尋是否找得到，非內容查證結果。</div>
+<div class="srb-foot">報導摘要依提供之整理，連結為提供的原始網址。</div>
 <div class="srb-by">製表：張威翔</div>
 
 <script>
 (function(){
-  var b=document.getElementById('srb-tg');
-  b.addEventListener('click',function(){
-    var h=document.body.classList.toggle('hide-st');
-    b.textContent=h?'顯示核對狀態':'隱藏核對狀態';report();
-  });
   function report(){try{parent.postMessage({type:'srb-height',height:document.documentElement.scrollHeight},'*');}catch(e){}}
   document.addEventListener('toggle',report,true);
   window.addEventListener('load',report);window.addEventListener('resize',report);
