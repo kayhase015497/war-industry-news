@@ -3,7 +3,6 @@ import LABELS from './labels.json';
 import { PARAMS, DEBUG, NO3D, IN_FRAME, IS_TOUCH, WM, STATUS, REDUCED, typeColor, isHot, esc } from './config.js';
 import { clamp, km, near } from './geo.js';
 import { sfx } from './sfx.js';
-import { createQuiz } from './quiz.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = $('#rw'), ui = $('#rw-ui');
@@ -27,9 +26,6 @@ const wide = () => root.clientWidth > 700;
 const panelW = () => clamp(root.clientWidth * 0.36, 290, 420);
 const place = l => { const b = String(l.nameLocal || l.name || '').split('・')[0]; return b.replace(/（[^）]*）/g, '').trim() || b; };
 
-/* 記者職階：依讀過的情報點數，不以傷亡或戰果計分 */
-const RANKS = [[0, '見習記者'], [15, '線上記者'], [60, '資深記者'], [160, '特派員'], [360, '召集人'], [700, '總編輯']];
-const rank = () => RANKS.filter(r => S.intel.size >= r[0]).pop();
 
 async function boot() {
   data = await json('./data.json'); maps = data.maps; Object.keys(data.categories).forEach(c => S.cats.add(c));
@@ -42,20 +38,19 @@ async function boot() {
     E.on('user', () => { if (S.tour?.auto) tourPause(); }); E.on('tap', onTap); E.on('hover', onHover); E.on('frame', tick); E.on('gesture', hint);
   } catch (e) { console.warn('3D 無法啟動，改用清單', e); E = null; }
   $('#rw-load').classList.add('is-done'); setTimeout(() => $('#rw-load').remove(), 900);
-  beacons(); quiz = createQuiz({ E, S, maps, data, ui, store, sfx, select, menu, setMode, color, esc, ICO, $ }); syncDay();
+  beacons(); syncDay();
   const h = by(decodeURIComponent(location.hash.slice(1)));
-  if (!E) { setMode('explore'); archive(true); } else if (h) { setMode('explore'); select(h); } else if (PARAMS.get('mode') === 'quiz') quiz.start(); else if (PARAMS.get('mode') === 'tour') tour(); else if (PARAMS.get('menu') === '0') explore(); else menu();
+  if (!E) { setMode('explore'); archive(true); } else if (h) { setMode('explore'); select(h); } else if (PARAMS.get('mode') === 'tour') tour(); else if (PARAMS.get('menu') === '0') explore(); else menu();
   if (DEBUG) debug();
 }
-let quiz = null;
 
 /* ---------- 版面 ---------- */
 function build() {
   const st = data.stats, months = []; for (let d = new Date(days.from); d <= new Date(days.to); d.setUTCMonth(d.getUTCMonth() + 1)) months.push(d.toISOString().slice(0, 7));
   const weeks = {}; maps.filter(m => m.category !== 'reference').forEach(m => ((weeks[Math.floor(D0(m.date) / 7)] ||= []).push(m))); const mx = Math.max(...Object.values(weeks).map(w => w.length));
   ui.innerHTML = `
-  <header class="rw-top"><button class="rw-logo" id="rw-logo" aria-label="回主選單"><b>2026 REWIND</b><span>戰術沙盤</span></button>
-    <div class="rw-prog"><span id="rw-rank"></span><span>戰區 <b id="rw-n1"></b></span><span class="rw-hm">情報 <b id="rw-n2"></b></span></div>
+  <header class="rw-top"><button class="rw-logo" id="rw-logo" aria-label="回主選單"><b>2026 REWIND</b><span>事件回顧</span></button>
+    <span class="rw-by">張威翔</span>
     <nav class="rw-tools" aria-label="工具">
       <button id="rw-t-list" title="戰報檔案">${ICO.list}<span>檔案</span></button><button id="rw-t-layers" title="圖層與篩選" aria-expanded="false">${ICO.layers}<span>圖層</span></button><button id="rw-t-full" title="全螢幕">${ICO.full}<span>全螢幕</span></button></nav></header>
   <section class="rw-pop" id="rw-layers" hidden><h3>分類</h3><div class="rw-cats">${Object.entries(data.categories).map(([k, c]) => `<button data-c="${k}" aria-pressed="true" style="--c:${c.color}"><i></i>${esc(c.label)}<em>${maps.filter(m => m.category === k).length}</em></button>`).join('')}</div>
@@ -65,7 +60,7 @@ function build() {
     <p class="rw-fine rw-hm">鍵盤：WASD 移動、Q／E 旋轉、R／F 傾斜、+／− 縮放</p>
     <p class="rw-fine">製作：張威翔｜高程：Terrain Tiles（Mapzen、AWS Open Data）｜國界、河流：Natural Earth｜地球影像：Solar System Scope（CC BY 4.0）</p></section>
   <section class="rw-menu" id="rw-menu"><p class="rw-menu__k">戰爭即工業力・交錯地帶</p><h1>2026 <br>REWIND</h1><p class="rw-menu__s">${st.counted} 張戰區地圖、${st.markers} 個標記，從 4 月到 12 月。<br>點一起事件，看它的地形從地球上升起。</p>
-    <div class="rw-menu__b"><button id="rw-m-tour"><b>年度回顧</b><span>${maps.filter(m => m.featured).length} 起事件，依時間自動飛行</span></button><button id="rw-m-exp"><b>自由探索</b><span>時間軸、戰役鏈與全部地圖</span></button><button id="rw-m-quiz"><b>定位挑戰</b><span>看標題，在地球上找出位置</span></button></div></section>
+    <div class="rw-menu__b"><button id="rw-m-tour"><b>年度回顧</b><span>${maps.filter(m => m.featured).length} 起事件，依時間自動飛行</span></button><button id="rw-m-exp"><b>自由探索</b><span>時間軸、戰役鏈與全部地圖</span></button></div></section>
   <aside class="rw-chains" id="rw-chains"><h2>戰役鏈</h2><div></div></aside>
   <footer class="rw-time" id="rw-time"><div class="rw-time__c"><button id="rw-play" aria-label="播放時間軸">${ICO.play}</button><button id="rw-speed" title="播放速度">1×</button></div>
     <div class="rw-time__d"><b id="rw-date"></b><span id="rw-daycount"></span></div>
@@ -80,7 +75,7 @@ function build() {
   <div class="rw-tip" id="rw-tip" hidden></div><div class="rw-hint" id="rw-hint">用兩指移動地球，或開全螢幕單指操作</div><div class="rw-toast" id="rw-toast"></div>
   <div class="rw-ov" id="rw-ov" hidden><div><span></span><button aria-label="關閉">${ICO.x}關閉</button></div><iframe title="戰區地圖" allowfullscreen></iframe></div>`;
   const on = (id, f) => ($(id).onclick = f);
-  on('#rw-logo', menu); on('#rw-m-tour', () => tour()); on('#rw-m-exp', explore); on('#rw-m-quiz', () => quiz.start());
+  on('#rw-logo', menu); on('#rw-m-tour', () => tour()); on('#rw-m-exp', explore);
   on('#rw-t-list', () => archive()); on('#rw-t-full', fullscreen); on('#rw-t-layers', () => layers()); on('#rw-play', () => (S.playing ? stop() : play())); on('#rw-speed', () => { S.speed = { 1: 2, 2: 4, 4: 1 }[S.speed]; $('#rw-speed').textContent = S.speed + '×'; });
   $('#rw-range').oninput = e => { stop(); S.day = +e.target.value; syncDay(); };
   $('.rw-cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.c; S.cats.has(k) ? S.cats.delete(k) : S.cats.add(k); b.setAttribute('aria-pressed', S.cats.has(k)); syncDay(); };
@@ -96,14 +91,13 @@ function build() {
   $('#rw-chains').onpointerover = e => { const b = e.target.closest('[data-k]'); if (!S.sel && E) E.setArcs(b ? arcs(b.dataset.k) : null); }; $('#rw-chains').onpointerleave = () => { if (!S.sel) E?.setArcs(null); };
   document.addEventListener('keydown', e => {
     if (/input|textarea/i.test(e.target.tagName) && e.target.type !== 'range') return;
-    if (e.key === 'Escape') { if (!$('#rw-ov').hidden) closeOv(); else if (!$('#rw-arch').hidden) archive(false, true); else if (S.measure) measure(false); else if (S.tour) tourEnd(); else if (S.sel) back(); else if (S.mode === 'quiz') menu(); }
+    if (e.key === 'Escape') { if (!$('#rw-ov').hidden) closeOv(); else if (!$('#rw-arch').hidden) archive(false, true); else if (S.measure) measure(false); else if (S.tour) tourEnd(); else if (S.sel) back(); }
     if (S.sel && e.key === '.') stepIntel(1); if (S.sel && e.key === ',') stepIntel(-1);
   });
-  progress();
+  visited();
 }
 const arcs = k => { const ms = maps.filter(m => m.series === k).sort((a, b) => a.date.localeCompare(b.date)), o = []; for (let i = 1; i < ms.length; i++) if (km(ms[i - 1].anchor, ms[i].anchor) > 120) o.push({ from: ms[i - 1].anchor, to: ms[i].anchor, color: color(ms[i]) }); return o; };
-function progress() {
-  const r = rank(), tot = maps.reduce((a, m) => a + m.intel, 0), n = maps.filter(m => S.seen.has(m.slug)).length; $('#rw-rank').textContent = r[1]; $('#rw-n1').textContent = `${n}/${maps.length}`; $('#rw-n2').textContent = `${S.intel.size}/${tot}`;
+function visited() {
   $$('#rw-chains i').forEach(i => i.classList.toggle('on', S.seen.has(i.dataset.s)));
 }
 function layers(keep) { const p = $('#rw-layers'); if (!keep) p.hidden = !p.hidden; $('#rw-t-layers').setAttribute('aria-expanded', !p.hidden); if (E) $$('#rw-q button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === E.tier)); }
@@ -116,7 +110,7 @@ async function fullscreen() {
 document.addEventListener('fullscreenchange', () => { if (E && IN_FRAME && IS_TOUCH) E.setFreeTouch(!!document.fullscreenElement); });
 
 /* ---------- 模式 ---------- */
-function reset() { stop(); tourEnd(true); quiz?.stop(); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
+function reset() { stop(); tourEnd(true); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
 function menu() { reset(); setMode('menu'); S.day = days.n; syncDay(); if (!E) return archive(true); offset(); E.home({ dist: wide() ? 3.0 : 4.1, lat: 24 }).then(ok => ok && S.mode === 'menu' && E.spin(true)); }
 function explore() { reset(); setMode('explore'); if (!E) return archive(true); offset(); E.home().then(ok => ok && !S.sel && S.mode === 'explore' && E.spin(true)); if (!store.get('told', 0)) { store.set('told', 1); toast(IS_TOUCH ? '點光柱上的圓點，開啟該地區的沙盤' : '點圓點開啟沙盤；拖曳移動、滾輪縮放、右鍵旋轉'); } }
 function back() { if (S.tour) return tourEnd(); S.sel = null; E?.clearScenario(); E?.setArcs(null); marks(); dossier(); measure(false); history.replaceState(null, '', location.pathname + location.search); offset(); E?.home(); }
@@ -164,7 +158,7 @@ function cluster(ms) {
 /* ---------- 國名 ---------- */
 const lb = []; let mkPut = [];
 function drawLabels() {
-  const L = $('#rw-labels'), show = S.labels && S.mode !== 'quiz' && S.mode !== 'menu' && !(S.sel && !E.scenario?.H && E.cam.dist > 1.6); L.hidden = !show; if (!show) return;
+  const L = $('#rw-labels'), show = S.labels && S.mode !== 'menu' && !(S.sel && !E.scenario?.H && E.cam.dist > 1.6); L.hidden = !show; if (!show) return;
   if (!lb.length) LABELS.forEach(r => { const s = document.createElement('span'); s.textContent = r[0]; L.append(s); lb.push({ s, r, w: r[0].length * 11 + 8 }); });
   const d = E.cam.dist, max = d > 2.4 ? 2 : d > 1.4 ? 3 : d > 0.8 ? 4 : 6, sc = E.scenario?.H ? E.scenario : null, put = [...mkPut];
   for (const o of lb) { const [, la, lo, rk] = o.r; let ok = rk <= max, p;
@@ -175,10 +169,10 @@ function drawLabels() {
 /* ---------- 選取 ---------- */
 let selN = 0;
 async function select(m, variant, opt = {}) {
-  const my = ++selN; stop(); if (S.tour && !opt.tour) tourEnd(true); if (S.mode === 'quiz') quiz.stop(); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
+  const my = ++selN; stop(); if (S.tour && !opt.tour) tourEnd(true); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
   const slug = variant || m.slug; let d; try { d = await detail(slug); } catch (e) { return toast('地圖資料載入失敗，請再點一次'); } if (my !== selN) return;
   const same = S.sel?.m === m; setMode(opt.tour ? 'tour' : 'explore'); S.sel = { m, slug, d, items: intelOf(m, d), i: -1 }; S.seen.add(m.slug); store.set('seen', [...S.seen]); history.replaceState(null, '', '#' + m.slug); sfx.play('select');
-  marks(); dossier(); progress(); offset(); if (!E) { $('#rw-arch').hidden = true; return; }
+  marks(); dossier(); visited(); offset(); if (!E) { $('#rw-arch').hidden = true; return; }
   E.setArcs(m.series ? arcs(m.series) : null); const f = E.frameOf(m); const load = E.showScenario(m, d, slug, same); if (!same) { const ok = await E.flyTo(f); if (ok && my === selN && m.table) E.orbit(true); } await load;
 }
 /* 情報點＝標記＋有說明的範圍與路線 */
@@ -197,20 +191,18 @@ function dossier() {
    ${ch.length > 1 ? `<div class="rw-chain" style="--c:${color(m)}"><h3>${esc(data.series[m.series])}</h3><ol>${ch.map((x, i) => `<li class="${i === ci ? 'on' : ''} ${S.seen.has(x.slug) ? 'seen' : ''}"><button data-s="${esc(x.slug)}" ${i === ci ? 'aria-current="true"' : ''}><time>${x.date.slice(5).replace('-', '/')}</time>${esc(x.shortTitle)}</button></li>`).join('')}</ol></div>` : ''}
    ${m.variants?.length ? `<div class="rw-sw rw-var">${m.variants.map(v => `<button data-v="${esc(v.slug)}" aria-pressed="${v.slug === slug}">${esc(v.label)}</button>`).join('')}</div>` : ''}
    <div class="rw-txt">${ps.map(p => `<p class="${/^⚠/.test(p) ? 'warn' : ''}">${esc(p)}</p>`).join('')}</div>
-   <div class="rw-list"><h3>情報點 <em id="rw-ic"></em><button id="rw-scan">${ICO.scan}逐點看</button></h3>${items.map((x, i) => `<button data-i="${i}" class="${S.intel.has(x.id) ? 'seen' : ''}" style="--c:${esc(x.c)}"><i class="${x.kind === '範圍' ? 'sq' : x.kind === '路線' ? 'ln' : ''}"></i><span>${esc(x.t)}</span></button>`).join('')}</div>
+   <div class="rw-list"><h3>情報點 <em>${items.length}</em><button id="rw-scan">${ICO.scan}逐點看</button></h3>${items.map((x, i) => `<button data-i="${i}" class="${S.intel.has(x.id) ? 'seen' : ''}" style="--c:${esc(x.c)}"><i class="${x.kind === '範圍' ? 'sq' : x.kind === '路線' ? 'ln' : ''}"></i><span>${esc(x.t)}</span></button>`).join('')}</div>
    ${rel.length ? `<div class="rw-chain rw-rel"><h3>相關地圖</h3><ol>${rel.map(x => `<li><button data-s="${esc(x.slug)}"><time>${x.date.slice(5).replace('-', '/')}</time>${esc(x.shortTitle)}</button></li>`).join('')}</ol></div>` : ''}
    <p class="rw-fine">沙盤地形為實際高程並依比例誇張；標記、範圍與路線為示意，精確說明與來源請看原始地圖。</p>
    <p class="rw-fine">來源：${esc((d.meta?.sources || []).join('、'))}</p></div>
   <button class="rw-go">開啟原始地圖</button>`;
-  el.classList.remove('is-min'); el.classList.add('is-open'); count();
+  el.classList.remove('is-min'); el.classList.add('is-open');
   $('.rw-x', el).onclick = back; $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); if (E && S.sel) E.flyTo(E.frameOf(S.sel.m), 700); }; $('.rw-go', el).onclick = () => openOv(`${WM}siterep.html?d=${encodeURIComponent(S.sel.slug)}`, d.meta?.title || m.title); $('#rw-scan').onclick = () => stepIntel(1);
   el.onclick = e => { const s = e.target.closest('[data-s]'), v = e.target.closest('[data-v]'), i = e.target.closest('[data-i]'); if (s && by(s.dataset.s) !== m) select(by(s.dataset.s)); else if (v) select(m, v.dataset.v); else if (i) intel(+i.dataset.i); };
 }
-const count = () => { const n = S.sel.items.filter(x => S.intel.has(x.id)).length, e = $('#rw-ic'); if (e) e.textContent = `${n}/${S.sel.items.length}`; return n; };
 function stepIntel(n) { const L = S.sel.items.length; if (L) intel((S.sel.i + n + L) % L); }
 function intel(i, fly = true) {
-  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i; const r0 = rank()[1], c0 = count(); S.intel.add(x.id); store.set('intel', [...S.intel]); progress(); const r1 = rank()[1], c1 = count(); sfx.play('tick');
-  if (r1 !== r0) { toast(`升任「${r1}」：已讀 ${S.intel.size} 個情報點`); sfx.play('chime'); } else if (c1 === s.items.length && c0 < c1) { toast('這個戰區的情報點已全部讀完'); sfx.play('chime'); }
+  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i; S.intel.add(x.id); store.set('intel', [...S.intel]); sfx.play('tick');
   E?.highlight(x.kind === '標記' ? null : x.k); $$('.rw-mk').forEach((b, j) => b.classList.toggle('is-on', x.kind === '標記' && 'm' + j === x.k)); $$('.rw-list [data-i]').forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.classList.add('seen'); });
   const box = $('#rw-int'); if (box) { box.innerHTML = `<article class="rw-int" style="--c:${esc(x.c)}"><header><em>${x.kind} ${i + 1}/${s.items.length}</em><button data-n="-1" aria-label="上一個情報點">${ICO.prev}</button><button data-n="1" aria-label="下一個情報點">${ICO.next}</button><button data-n="0" aria-label="收起">${ICO.x}</button></header><h3>${esc(x.t)}</h3>${x.tag ? `<p class="tag">${esc(x.tag)}</p>` : ''}<p>${esc(x.desc)}</p><small>${[x.co, x.src].filter(Boolean).map(esc).join('｜')}</small></article>`; box.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); +b.dataset.n ? stepIntel(+b.dataset.n) : (box.innerHTML = '', E?.highlight(null), $$('.rw-mk').forEach(q => q.classList.remove('is-on')), (s.i = -1)); }; $('.rw-dos__b').scrollTop = 0; const D = $('#rw-dos'); if (D.classList.contains('is-min')) { D.classList.remove('is-min'); offset(); } }
   if (fly && E) E.flyToPoint(x.at[0], x.at[1], x.kind === '標記' ? 0.5 : 0.75);
@@ -228,9 +220,9 @@ function drawMarks() {
 let hx = 0; const fmt = v => Math.abs(Math.round(v)).toLocaleString();
 const ll = p => `${Math.abs(p.lat).toFixed(2)}°${p.lat < 0 ? 'S' : 'N'} ${Math.abs(near(p.lng, 0)).toFixed(2)}°${near(p.lng, 0) < 0 ? 'W' : 'E'}`;
 function hud(p) { const s = E?.scenario; const base = s?.H ? `地形誇張 ${s.ex < 1.05 ? '無' : '×' + s.ex.toFixed(s.ex < 10 ? 1 : 0)}・等高線 ${s.contour} m` : s ? '全球尺度：地形僅供參考' : ''; $('#rw-probe').innerHTML = `${p ? `<b>${ll(p)}</b>${p.elev != null ? `<b>${p.elev < 0 ? '低於海平面' : '海拔'}約 ${fmt(p.elev)} m</b>` : ''}` : ''}<span>${base}</span>`; }
-function onHover(x, y) { const n = performance.now(); if (n - hx < 70 || E.flying) return; hx = n; const p = E.pick(x, y); if (S.sel) hud(p); if (S.sel && !S.measure) E.el.style.cursor = E.pickShape(x, y) ? 'pointer' : ''; else E.el.style.cursor = S.measure || S.mode === 'quiz' ? 'crosshair' : ''; }
+function onHover(x, y) { const n = performance.now(); if (n - hx < 70 || E.flying) return; hx = n; const p = E.pick(x, y); if (S.sel) hud(p); if (S.sel && !S.measure) E.el.style.cursor = E.pickShape(x, y) ? 'pointer' : ''; else E.el.style.cursor = S.measure ? 'crosshair' : ''; }
 function onTap(x, y) {
-  if (S.mode === 'quiz') return quiz.tap(E.pick(x, y)); if (S.measure) return measureAt(E.pick(x, y));
+  if (S.measure) return measureAt(E.pick(x, y));
   if (S.bases) { const r = E.pickBase(x, y), t = $('#rw-tip'); t.hidden = !r; if (r) { t.innerHTML = `<b>${esc(r[5])}</b><span>${esc(r[4])}・${esc(r[3])}</span><em style="color:${BASE_C[r[2]]}">${BASE_T[r[2]]}</em>`; t.style.transform = `translate(${clamp(x + 12, 8, E.size.w - 230)}px,${clamp(y - 10, 60, E.size.h - 90)}px)`; return; } }
   if (S.sel) { const p = E.pick(x, y); hud(p); const k = E.pickShape(x, y), i = S.sel.items.findIndex(q => q.k === k); if (i >= 0) S.tour ? tourStop(() => intel(i, false)) : intel(i, false); }
 }
@@ -270,8 +262,8 @@ function summary() {
   $('#rw-sum')?.remove(); const st = data.stats, ms = Object.entries(st.byMonth), mx = Math.max(...ms.map(x => x[1])), cs = Object.entries(st.byCategory).filter(x => x[0] !== 'reference').sort((a, b) => b[1] - a[1]), cm = cs[0][1], e = document.createElement('section'); e.className = 'rw-sum'; e.id = 'rw-sum';
   e.innerHTML = `<div><button class="rw-x" aria-label="關閉">${ICO.x}</button><h2>這一年，${st.counted} 張地圖</h2><p>最多的是「${esc(data.categories[cs[0][0]].label)}」，共 ${cs[0][1]} 張；${ms.filter(x => x[1] === mx).map(x => +x[0].slice(5) + ' 月').join('、')}最密集，${ms.filter(x => x[1] === mx).length > 1 ? '各 ' : ''}${mx} 張。</p>
    <div class="rw-sum__g"><div class="bars" role="img" aria-label="各月地圖數">${ms.map(([k, v]) => `<div><em>${v}</em><i style="height:${(v / mx) * 84}px"></i><span>${+k.slice(5)}月</span></div>`).join('')}</div><div class="cats">${cs.map(([k, v]) => `<div style="--c:${data.categories[k].color}"><span>${esc(data.categories[k].label)}</span><i style="width:${(v / cm) * 100}%"></i><em>${v}</em></div>`).join('')}</div></div>
-   <p class="rw-fine">統計不含延伸參考。你讀過 ${maps.filter(m => S.seen.has(m.slug)).length} 個戰區、${S.intel.size} 個情報點，目前是「${rank()[1]}」。</p><div class="rw-sum__b"><button id="rw-s-x">繼續探索</button><button id="rw-s-q">玩定位挑戰</button></div></div>`;
-  ui.append(e); $('.rw-x', e).onclick = $('#rw-s-x').onclick = () => e.remove(); $('#rw-s-q').onclick = () => { e.remove(); quiz.start(); };
+   <p class="rw-fine">統計不含延伸參考。</p><div class="rw-sum__b"><button id="rw-s-x">繼續探索</button></div></div>`;
+  ui.append(e); $('.rw-x', e).onclick = $('#rw-s-x').onclick = () => e.remove();
 }
 
 /* ---------- 每格更新 ---------- */
@@ -279,7 +271,7 @@ let tp = performance.now(), hw = null;
 function tick(resized) {
   if (resized) { offset(); mk.forEach(m => (m.w = 0)); return; } const n = performance.now(), dt = Math.min(0.1, (n - tp) / 1000); tp = n; if (S.playing) runTime(dt);
   if (S.tour?.auto && S.sel && (E.scenario?.ready) && !E.flying) { S.tour.t += dt; const b = $$('.rw-tour__p i')[S.tour.i]; if (b) b.style.width = Math.min(100, (S.tour.t / LEN) * 100) + '%'; if (S.tour.t > LEN) return tourGo(1); }
-  const sc = E.scenario; if (sc !== hw) { hw = sc; hud(null); } drawBeacons(); drawMarks(); drawLabels(); quiz?.frame();
+  const sc = E.scenario; if (sc !== hw) { hw = sc; hud(null); } drawBeacons(); drawMarks(); drawLabels();
 }
 function debug() { const d = document.createElement('pre'); d.className = 'rw-debug'; root.append(d); setInterval(() => (d.textContent = E ? `fps ${E.fps.toFixed(0)}  ${E.tier}\ndist ${E.cam.dist.toFixed(4)} pitch ${E.cam.pitch.toFixed(0)}\n${E.size.w}x${E.size.h}` : 'no 3d'), 500); window.__rw = { S, get E() { return E; }, select, by, maps }; }
 boot().catch(e => { console.error(e); $('#rw-load-t').textContent = '載入失敗，請重新整理。' + e.message; });
