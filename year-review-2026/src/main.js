@@ -340,9 +340,13 @@ function checkAchievements() {
 function showSummary(title) {
   closeSummary();
   const months = Object.entries(stats.byMonth); const mx = Math.max(...months.map(x => x[1]));
-  const cats = Object.entries(stats.byCategory);
+  const cats = Object.entries(stats.byCategory).filter(x => x[0] !== 'reference').sort((a, b) => b[1] - a[1]);
+  const busiest = months.filter(x => x[1] === mx).map(x => `${+x[0].slice(5)} 月`).join('、');
+  const day = d => `${+d.slice(5, 7)} 月 ${+d.slice(8)} 日`;
+  const lead = `${day(stats.range[0])}至 ${day(stats.range[1])}｜地圖最多的月份：${busiest}（${months.filter(x => x[1] === mx).length > 1 ? '各 ' : ''}${mx} 張）｜最多的分類：${idx.categories[cats[0][0]].label}（${cats[0][1]} 張）`;
   const el = document.createElement('div'); el.className = 'yr-sum'; el.id = 'yr-sum';
   el.innerHTML = `<div class="yr-sum__box"><button class="yr-card__x" aria-label="關閉">✕</button><h2>${esc(title)}</h2>
+    <p class="yr-sum__lead">${esc(lead)}</p>
     <div class="yr-sum__nums"><div><b>${stats.counted}</b>張戰區地圖</div><div><b>${stats.markers}</b>個標記</div><div><b>${stats.confirmed}</b>確認事件</div><div><b>${stats.breaking}</b>則即時戰況</div></div>
     <div class="yr-sum__bars">${months.map(([k, v]) => `<div class="yr-bar"><i style="height:${Math.round((v / mx) * 70) + 6}px"></i><span>${+k.slice(5)}月</span><em>${v}</em></div>`).join('')}</div>
     <div class="yr-sum__cats">${cats.map(([k, v]) => `<span style="--c:${idx.categories[k].color}"><i></i>${esc(idx.categories[k].label)} ${v}</span>`).join('')}</div>

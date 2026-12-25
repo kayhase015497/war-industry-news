@@ -147,3 +147,4 @@ html,body { margin:0; height:100%; background:var(--yr-bg); color:var(--yr-fg); 
 
 .yr-legend__go { margin-top:4px; padding:6px 8px; font-size:12px; border:1px solid var(--yr-acc); border-radius:4px; background:#4aa8ff22; color:#fff; }
 .yr-legend__go:hover { background:#4aa8ff44; }
+.yr-sum__lead { margin:-6px 0 14px; font-size:12px; line-height:1.7; color:var(--yr-dim); }
