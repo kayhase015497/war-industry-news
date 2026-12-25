@@ -64,7 +64,8 @@
       "category": "military"
     },
     "ethiopia_conflict_20260523": {
-      "category": "conflict"
+      "category": "conflict",
+      "series": "horn"
     },
     "etna_eruption_catania_airport_20260929": {
       "category": "disaster"
@@ -190,8 +191,7 @@
       "category": "conflict"
     },
     "libya_noc_zawiya_crisis_20260926": {
-      "category": "energy",
-      "featured": true
+      "category": "energy"
     },
     "lyman_battle_20260619": {
       "category": "conflict"
@@ -216,14 +216,14 @@
       "series": "mali"
     },
     "myitsone_dam_2026": {
-      "category": "energy",
-      "featured": true
+      "category": "energy"
     },
     "niger_mutiny_20260829": {
       "category": "conflict"
     },
     "nigeria_minerals_2026": {
-      "category": "minerals"
+      "category": "minerals",
+      "series": "minerals"
     },
     "pakistan_iran_routes_20260425": {
       "category": "corridor"
@@ -237,8 +237,7 @@
       "category": "energy"
     },
     "shemya_eareckson_f16_return_20261031": {
-      "category": "military",
-      "featured": true
+      "category": "military"
     },
     "silk_road_empires_100ce": {
       "category": "reference",
@@ -301,7 +300,8 @@
       "category": "energy"
     },
     "vietnam_minerals_20260506": {
-      "category": "minerals"
+      "category": "minerals",
+      "series": "minerals"
     },
     "yemen_coffee_mocha_history": {
       "category": "reference"
@@ -330,7 +330,8 @@
       "shortTitle": "現代 TITR 跨裏海國際運輸路線",
       "related": [
         "kazakhstan_eurasia_nodes_2026"
-      ]
+      ],
+      "series": "kazakhstan"
     },
     "bulgaria_trakia_motorway_pileup_20261110": {
       "category": "disaster",
@@ -343,7 +344,8 @@
     "hormuz_us_strikes_iran_drones_20261120": {
       "category": "conflict",
       "shortTitle": "荷莫茲海峽美軍打擊與伊朗無人機反擊",
-      "series": "iran-gulf"
+      "series": "iran-gulf",
+      "featured": true
     },
     "iraq_kurdistan_federal_takeover_20261124": {
       "category": "conflict",
@@ -363,7 +365,8 @@
     },
     "drc_cobalt_egc_monopoly_20261202": {
       "category": "minerals",
-      "shortTitle": "剛果金鈷礦：EGC壟斷與出口暫停令"
+      "shortTitle": "剛果金鈷礦：EGC壟斷與出口暫停令",
+      "series": "minerals"
     },
     "nz_kakapo_population_325_20261204": {
       "category": "disaster",
@@ -372,27 +375,34 @@
     "qatar_north_field_hormuz_delay_20261205": {
       "category": "energy",
       "shortTitle": "卡達北方氣田擴建受荷莫茲航運中斷拖累",
-      "series": "iran-gulf"
+      "series": "iran-gulf",
+      "featured": true
     },
     "pakistan_afghanistan_nimroz_strike_reko_diq_20261208": {
       "category": "conflict",
-      "shortTitle": "巴基斯坦空襲阿富汗尼姆魯茲省"
+      "shortTitle": "巴基斯坦空襲阿富汗尼姆魯茲省",
+      "featured": true
     },
     "india_rosatom_mali_lithium_20261209": {
       "category": "minerals",
-      "shortTitle": "印度重啟與Rosatom馬利鋰礦談判"
+      "shortTitle": "印度重啟與Rosatom馬利鋰礦談判",
+      "series": "minerals"
     },
     "malaysia_ecrl_opening_20261212": {
       "category": "corridor",
-      "shortTitle": "馬來西亞東海岸鐵路（ECRL）啟用"
+      "shortTitle": "馬來西亞東海岸鐵路（ECRL）啟用",
+      "featured": true
     },
     "israel_syria_golan_buffer_zone_20261222": {
       "category": "conflict",
-      "shortTitle": "戈蘭高地與緩衝區（以敘爭議）"
+      "shortTitle": "戈蘭高地與緩衝區（以敘爭議）",
+      "featured": true
     },
     "sudan_rsf_gedaref_ethiopia_border_20261225": {
       "category": "conflict",
-      "shortTitle": "RSF越境攻擊蘇丹加達里夫州"
+      "shortTitle": "RSF越境攻擊蘇丹加達里夫州",
+      "featured": true,
+      "series": "horn"
     }
   },
   "seriesLabels": {
@@ -403,6 +413,8 @@
     "kazakhstan": "哈薩克歐亞節點",
     "haiti": "海地幫派危機",
     "yemen": "青年運動攻勢",
-    "iran-trade": "中伊貿易走廊"
+    "iran-trade": "中伊貿易走廊",
+    "minerals": "關鍵礦產爭奪",
+    "horn": "非洲之角衝突"
   }
 }
