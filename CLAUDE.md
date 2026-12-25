@@ -53,6 +53,10 @@ war-industry-news/
 │   ├── manifest.json               # 分類／多版本／相關圖等人工設定
 │   ├── scripts/build-index.mjs     # 從 war-map/data 產生 public/index.json
 │   └── dist/                       # 建置產出（需手動 npm run build 後提交）
+├── rewind-2026/                # 2026 Rewind 升級版「戰術沙盤」：真實地形 3D 地球＋沙盤（舊版 year-review-2026 保留）
+│   ├── scripts/                    # build-data（沿用舊版 manifest）、bake-terrain（烘焙高程與向量）
+│   ├── terrain/                    # 烘焙好的地形素材（已提交，每張地圖一組 webp＋json）
+│   └── dist/                       # 建置產出（需手動 build 後提交）
 ├── nuclear-globe/              # 全球核試爆 3D 互動地球儀 1945–2017（Vite + three.js，dist/index.html 為單檔可離線，已提交）
 ├── misc-data/nuclear-tests/    # 核試爆資料：scripts/（PDF 解析與驗證）、data/（tests.json／csv／validation.json）
 ├── game-v2/                    # Phaser 互動遊戲（Vite 建置）
@@ -131,7 +135,7 @@ war-industry-news/
 ### 步驟
 1. 建立 `war-map/data/<主題>_<YYYYMMDD>.json`（日期＝新聞日；稿件沒寫日期就用當天），用 `python3 -I -c "import json; json.load(open(...))"` 驗證。
 2. 用 Playwright 載入 `http://localhost:8768/war-map/siterep.html?d=<slug>` 截圖確認（桌機 1200×760、手機 iPhone 13）。沙盒擋 cdnjs／OSM 底圖，需把 Leaflet 改走 `npm pack leaflet@1.9.4` 的本機檔，底圖不會載入屬正常。
-3. 登錄到 `year-review-2026/manifest.json`（`maps.<slug>` 設 `category`：conflict／military／energy／minerals／corridor／disaster／reference；有戰役鏈再加 `series`），然後 `cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`。
+3. 登錄到 `year-review-2026/manifest.json`（`maps.<slug>` 設 `category`：conflict／military／energy／minerals／corridor／disaster／reference；有戰役鏈再加 `series`），然後 `cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`。接著 `cd ../rewind-2026 && npm install && npm run build`，提交 `public/`、`terrain/`、`dist/`（只會補烘新地圖的地形，需要網路）。
 4. commit → push → 開 PR。**merge 等使用者說「merge」才做**（預設 squash；使用者說「不用 squash」就用 plain merge）；使用者若明講「做好直接 PR Merge」才一氣呵成。
 5. 回報時附：內容摘要、「請注意」（示意範圍、概略座標、稿件未提供的資訊）、嵌入碼，最後問要不要 merge。
 
@@ -167,6 +171,14 @@ war-industry-news/
 - **網址**：`/year-review-2026/dist/index.html`（內嵌建議 `height="600"`；`?debug=1` 顯示後端／FPS，`?renderer=webgl|webgpu|none` 強制後端）
 - 新增或修改 `war-map/data/*.json` 後：`cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`（目前不改 CI）
 - 分類、多版本（`variants`）、相關圖（`related`）、戰役鏈（`series`）、導覽精選（`featured`）、排除項目皆在 `manifest.json`；詳見 `PLAN.md`
+
+## 2026 Rewind 戰術沙盤（升級版）
+
+- **網址**：`/rewind-2026/dist/index.html`（內嵌建議 `height="600"`）；舊版 `year-review-2026/` 並存，兩版共用 `year-review-2026/manifest.json`，只需維護一份
+- 參數：`#<slug>` 直接開某張沙盤；`?mode=tour` 年度回顧、`?mode=quiz` 定位挑戰、`?menu=0` 跳過主選單；`?q=high|mid|low` 指定畫質、`?debug` 顯示 FPS、`?renderer=none` 純清單
+- 跨度 36 度以內的地圖升起沙盤（實際高程，依起伏自動誇張並在畫面標示倍率），更大的地圖直接畫在地球上；範圍計算在 `scripts/region.mjs`
+- 內容原則：路線標題寫明「→」才顯示流動方向，標題寫明無人機／飛彈／空運等才升成弧線（`src/config.js`）；進度以讀過的情報點計算，不做爆炸、擊殺等戰果回饋
+- 架構：three.js WebGL2（`WebGLRenderer`＋GLSL），`src/engine.js` 引擎、`src/shaders.js`、`src/main.js` 介面、`src/quiz.js` 定位挑戰；國名在 `src/labels.json`
 
 ## 全球核試爆地球儀
 

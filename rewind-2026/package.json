@@ -1,0 +1,22 @@
+{
+  "name": "rewind-2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "bake": "node scripts/bake-terrain.mjs",
+    "build": "npm run data && npm run bake && vite build",
+    "build:offline": "npm run data && vite build"
+  },
+  "dependencies": {
+    "d3-geo": "3.1.1",
+    "three": "0.187.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "devDependencies": {
+    "sharp": "0.33.5",
+    "vite": "5.4.21"
+  }
+}
