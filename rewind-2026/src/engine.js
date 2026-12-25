@@ -37,7 +37,7 @@ export async function createEngine(box, onProgress = () => {}) {
     uEvB: { value: new THREE.Vector4(0, 0, 1, 1) }, uEvOn: { value: 0 }, uDim: { value: 0 }, uTime: { value: 0 }, uClouds: { value: 1 }, uScale: { value: 1 },
     uSun: { value: V(0, 0, 1) }, uCam: { value: V(0, 0, 3) }, uDisp: { value: 0.024 }, uAtmo: { value: 1 }, uA: { value: 0.32 }, uPx: { value: 1 }
   };
-  const mat = (vs, fs, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: u, ...o });
+  const mat = (vs, fs, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: S.SAFE + vs, fragmentShader: S.SAFE + fs, uniforms: u, ...o });
   const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
   /* ---------- 地球 ---------- */
@@ -337,6 +337,7 @@ export async function createEngine(box, onProgress = () => {}) {
   const dpr = () => Math.min(devicePixelRatio || 1, tier === 'high' ? 2 : tier === 'mid' ? 1.6 : 1);
   function setTier(t) {
     tier = t; composer?.dispose(); composer = null; U.uClouds.max = t === 'low' ? 0 : 1; clouds.visible = t !== 'low';
+    renderer.setClearColor(t === 'low' ? 0x03050b : 0x000000, 1);   // 後製流程的清除色不經色彩轉換，用非黑色會偏藍
     if (t !== 'low') { const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: t === 'high' ? 4 : 2 }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.5, 0.82); composer.addPass(bloom); composer.addPass(new OutputPass()); }
     resize();
   }

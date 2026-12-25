@@ -179,6 +179,7 @@ war-industry-news/
 - 跨度 36 度以內的地圖升起沙盤（實際高程，依起伏自動誇張並在畫面標示倍率），更大的地圖直接畫在地球上；範圍計算在 `scripts/region.mjs`
 - 內容原則：路線標題寫明「→」才顯示流動方向，標題寫明無人機／飛彈／空運等才升成弧線（`src/config.js`）；進度以讀過的情報點計算，不做爆炸、擊殺等戰果回饋
 - 架構：three.js WebGL2（`WebGLRenderer`＋GLSL），`src/engine.js` 引擎、`src/shaders.js`、`src/main.js` 介面、`src/quiz.js` 定位挑戰；國名在 `src/labels.json`
+- 自寫 shader 不直接呼叫 `pow`／`smoothstep`，改用 `src/shaders.js` 的 `pw`／`ss`／`sq`：真實顯卡上負數次方會得到 NaN，經輝光擴散成整片黑，沙盒的軟體渲染看不出來
 
 ## 全球核試爆地球儀
 
