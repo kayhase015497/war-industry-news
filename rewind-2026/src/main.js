@@ -12,7 +12,7 @@ const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></sv
 const ICO = {
   play: I('M7 4.5v15l12-7.5z'), pause: I('M7 5v14M17 5v14'), x: I('M5 5l14 14M19 5L5 19'), list: I('M4 6h16M4 12h16M4 18h10'), home: I('M4 11l8-7 8 7v9h-5v-6H9v6H4z'),
   layers: I('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'), snd: I('M4 9h4l5-4v14l-5-4H4zM17 9c1.5 1.5 1.5 4.5 0 6'), full: I('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), tilt: I('M3 17l9-4 9 4-9 4zM12 13V4M9 7l3-3 3 3'),
-  rule: I('M3 17L17 3l4 4L7 21zM8 12l2 2M12 8l2 2'), prev: I('M15 5l-7 7 7 7'), next: I('M9 5l7 7-7 7'), scan: I('M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16')
+  rule: I('M3 17L17 3l4 4L7 21zM8 12l2 2M12 8l2 2'), prev: I('M15 5l-7 7 7 7'), next: I('M9 5l7 7-7 7'), back: I('M20 12H5M11 5l-7 7 7 7'), scan: I('M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16')
 };
 
 let E = null, data, maps;
@@ -68,7 +68,7 @@ function build() {
   <div class="rw-tour" id="rw-tour" hidden></div>
   <section class="rw-arch" id="rw-arch" hidden></section>
   <div class="rw-tip" id="rw-tip" hidden></div><div class="rw-hint" id="rw-hint">用兩指移動地球，或開全螢幕單指操作</div><div class="rw-toast" id="rw-toast"></div>
-  <div class="rw-ov" id="rw-ov" hidden><div><span></span><button aria-label="關閉">${ICO.x}關閉</button></div><iframe title="原始地圖" allowfullscreen></iframe></div>`;
+  <div class="rw-ov" id="rw-ov" hidden><div><button class="rw-home" data-home hidden>${ICO.back}回主選單</button><span></span><button data-close aria-label="關閉">${ICO.x}關閉</button></div><iframe title="原始地圖" allowfullscreen></iframe></div>`;
   const on = (id, f) => ($(id).onclick = f);
   on('#rw-logo', menu); on('#rw-m-tour', () => tour()); on('#rw-m-exp', explore); on('#rw-m-bases', basesMode); on('#rw-m-nuke', nuke);
   on('#rw-t-list', () => archive()); on('#rw-t-full', fullscreen); on('#rw-t-layers', () => layers());
@@ -79,7 +79,7 @@ function build() {
   $('#rw-q').onclick = e => { const q = e.target.dataset.q; if (q && E) { E.setTier(q); layers(true); } };
   on('#rw-h-tilt', () => { if (!E) return; const f = S.sel ? E.frameOf(S.sel.m) : null, flat = E.cam.pitch > 12; E.flyTo({ pitch: flat ? 0 : f ? 50 : 45, dist: flat ? E.cam.dist : Math.min(E.cam.dist, f ? 9 : 0.9), head: flat ? 0 : E.cam.head, r: E.cam.r }, 900); });
   on('#rw-h-rule', () => measure(!S.measure));
-  $('#rw-ov button').onclick = closeOv;
+  $('#rw-ov [data-close]').onclick = closeOv; $('#rw-ov [data-home]').onclick = () => { closeOv(); menu(); };
   const go = e => { const s = e.target.closest('[data-s]'), k = e.target.closest('[data-k]'); if (s) select(by(s.dataset.s)); else if (k) pickTheme(k.dataset.k); };
   $('#rw-themes').onclick = go; $('#rw-strip').onclick = go;
   document.addEventListener('keydown', e => {
@@ -122,11 +122,11 @@ const TOP = ['United States', 'Turkiye', 'United Kingdom', 'Russia', 'India'];
 async function basesMode() {
   if (!E) return openOv(`${WM}military-bases-world.html`, '全球軍事基地'); reset(); setMode('bases'); S.op = null; S.cats = new Set(); sync(); offset(); E.home({ lat: 28 }).then(ok => ok && S.mode === 'bases' && E.spin(true));
   if (!await setBases(true) || S.mode !== 'bases') return; S.bmode = true; const n = o => baseRows.filter(b => (o === '*' ? !TOP.includes(b[3]) : b[3] === o)).length, all = baseRows.length, row = (k, t, v) => `<button data-o="${k}" aria-pressed="${k === ''}"><span>${t}</span><i style="width:${(v / all) * 100}%"></i><em>${v.toLocaleString()}</em></button>`, el = $('#rw-bases');
-  el.innerHTML = `<h2>全球軍事基地</h2><div class="rw-bases__o">${row('', '全部', all)}${TOP.map(o => row(o, OPS[o], n(o))).join('')}${row('*', `其他 ${new Set(baseRows.map(b => b[3])).size - TOP.length} 國`, n('*'))}</div><div class="rw-bases__k">${BASE_T.map((t, i) => `<span><i style="background:${BASE_C[i]}"></i>${t}</span>`).join('')}</div><p class="rw-fine">依營運國計算，點基地看名稱。資料：World BEYOND War，張威翔整理。</p><button class="rw-bases__l">開啟可搜尋的完整地圖</button>`; el.hidden = false;
-  el.onclick = e => { const b = e.target.closest('[data-o]'); if (e.target.closest('.rw-bases__l')) return openOv(`${WM}military-bases-world.html`, '全球軍事基地'); if (!b) return; S.op = b.dataset.o || null; $$('[data-o]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx.play('tick'); setBases(true); };
+  el.innerHTML = `<button class="rw-home" data-home>${ICO.back}回主選單</button><h2>全球軍事基地</h2><div class="rw-bases__o">${row('', '全部', all)}${TOP.map(o => row(o, OPS[o], n(o))).join('')}${row('*', `其他 ${new Set(baseRows.map(b => b[3])).size - TOP.length} 國`, n('*'))}</div><div class="rw-bases__k">${BASE_T.map((t, i) => `<span><i style="background:${BASE_C[i]}"></i>${t}</span>`).join('')}</div><p class="rw-fine">依營運國計算，點基地看名稱。較高的光柱是核武、無人機與 NATO 基地。資料：World BEYOND War，張威翔整理。</p><button class="rw-bases__l">開啟可搜尋的完整地圖</button>`; el.hidden = false;
+  el.onclick = e => { const b = e.target.closest('[data-o]'); if (e.target.closest('[data-home]')) return menu(); if (e.target.closest('.rw-bases__l')) return openOv(`${WM}military-bases-world.html`, '全球軍事基地'); if (!b) return; S.op = b.dataset.o || null; $$('[data-o]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx.play('tick'); setBases(true); };
 }
 function leaveBases() { if (S.mode === 'bases' || S.bmode) { S.bmode = false; S.op = null; $('#rw-bases').hidden = true; setBases(false); S.cats = new Set(Object.keys(data.categories)); S.theme = null; sync(); } }
-function nuke() { openOv(NUKE, '全球核試爆 1945–2017'); }
+function nuke() { openOv(NUKE, '全球核試爆 1945–2017', true); }
 function back() { if (S.tour) return tourEnd(); S.sel = null; E?.clearScenario(); E?.setArcs(null); marks(); dossier(); measure(false); history.replaceState(null, '', location.pathname + location.search); offset(); E?.home(); }
 function offset() {   // 畫面中心避開面板
   if (!E) return; const w = root.clientWidth, h = root.clientHeight;
@@ -253,7 +253,7 @@ function archive(force, close, only) {
   const list = q => { const g = {}; src.filter(m => !q || (m.title + m.summary + m.date).toLowerCase().includes(q)).sort((x, y) => K.indexOf(x.category) - K.indexOf(y.category)).forEach(m => (g[m.category] ||= []).push(m)); $('div', a).innerHTML = Object.entries(g).map(([k, ms]) => `<h3 style="color:${data.categories[k].color}">${esc(data.categories[k].label)}</h3>${ms.map(m => `<button data-s="${esc(m.slug)}" class="${S.seen.has(m.slug) ? 'seen' : ''}" style="--c:${color(m)}"><span>${esc(m.shortTitle)}</span></button>`).join('')}`).join('') || '<p class="rw-fine">沒有符合的地圖，換個關鍵字試試。</p>'; };
   list(''); const i = $('input', a); if (i) i.oninput = () => list(i.value.trim().toLowerCase()); if (E) $('.rw-x', a).onclick = () => (a.hidden = true); a.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const m = by(b.dataset.s); E ? select(m) : openOv(`${WM}siterep.html?d=${encodeURIComponent(m.slug)}`, m.title); };
 }
-function openOv(u, t) { const o = $('#rw-ov'); $('span', o).textContent = t; $('iframe', o).src = u; o.hidden = false; E?.pause(true); $('button', o).focus(); } function closeOv() { $('#rw-ov').hidden = true; $('#rw-ov iframe').src = 'about:blank'; E?.pause(false); }
+function openOv(u, t, home) { const o = $('#rw-ov'), h = $('[data-home]', o), x = $('[data-close]', o); h.hidden = !home; x.hidden = !!home; $('span', o).textContent = t; $('iframe', o).src = u; o.hidden = false; E?.pause(true); (home ? h : x).focus(); } function closeOv() { $('#rw-ov').hidden = true; $('#rw-ov iframe').src = 'about:blank'; E?.pause(false); }
 
 /* ---------- 結語 ---------- */
 function summary() {

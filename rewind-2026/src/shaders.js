@@ -149,5 +149,11 @@ void main(){ float r = length(vQ), t = fract(uTime * 0.38 + vP); float a = ss(0.
 export const dotVert = /* glsl */`attribute vec3 aCol; attribute float aS; uniform float uPx; varying vec3 vC; varying float vA; void main(){ vC = aCol; vA = step(0.01, aS); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = aS * uPx; }`;
 export const dotFrag = /* glsl */`varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = ss(1.0, 0.0, r); if (r > 1.0) discard; gl_FragColor = vec4(mix(vC, vec3(1.0), ss(0.45, 0.0, r) * 0.8) * 1.5, a * a * vA);${END}}`;
 
-// 軍事基地：實心色點，不混白，才看得出類型顏色
-export const baseFrag = /* glsl */`varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float e = ss(0.98, 0.70, r); gl_FragColor = vec4(mix(vec3(0.01, 0.02, 0.05), vC, e), 0.95 * vA);${END}}`;
+// 軍事基地：與自由探索相同的光柱，加上帶光暈的色點
+export const baseVert = /* glsl */`attribute vec4 aB; attribute vec3 aCol; attribute float aHt; uniform float uW, uK, uGrow, uFade; varying vec3 vC; varying float vA; varying float vY;
+void main(){ vec3 d = normalize(aB.xyz), r = abs(d.y) < 0.98 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), t = normalize(cross(r, d)), b = cross(d, t);
+  vY = position.y; vC = aCol; vA = uFade * uGrow; vec3 p = d * (aB.w + position.y * aHt * uK * uGrow) + (t * position.x + b * position.z) * uW; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+export const baseFrag = /* glsl */`uniform float uFade; varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
+  float core = ss(0.44, 0.32, r), halo = sq(1.0 - r); gl_FragColor = vec4(mix(vC * 0.85, mix(vC, vec3(1.0), 0.35), ss(0.20, 0.0, r)), max(core, halo * 0.34) * uFade);${END}}`;
+// 1,232 根光柱同時出現，單根亮度壓低，密集區才不會過曝成一片
+export const beamFrag = /* glsl */`uniform float uGain; varying vec3 vC; varying float vA; varying float vY; void main(){ float g = pw(1.0 - vY, 1.5); gl_FragColor = vec4(vC * (0.22 + g * 0.55), (0.10 + g * 0.42) * vA * uGain);${END}}`;
