@@ -236,10 +236,10 @@
       "opacity": 0.70,
       "dashArray": "10,5",
       "popup": {
-        "title": "中吉烏鐵路（CKU・2023年開工・2026年關鍵路段突破）",
-        "tag": "🚧 中吉烏鐵路・2027年預計通車",
+        "title": "中吉烏鐵路（CKU・2024年12月開工・2026年隧道工程推進）",
+        "tag": "🚧 中吉烏鐵路・預計2031年營運",
         "tagClass": "tag-possible",
-        "desc": "中吉烏鐵路（CKU）從中國喀什出發，穿越吉爾吉斯山區，經奧什進入烏茲別克費爾干納盆地，連接塔什干，全長約523公里。2023年三國正式開工，2026年關鍵隧道工程取得重大突破，預計2027年通車。全線通車後，可使中國至伊朗北方走廊縮短約900公里，並與 INSTC 在塔什干形成間接銜接。",
+        "desc": "中吉烏鐵路（CKU）從中國喀什出發，穿越吉爾吉斯山區，經奧什進入烏茲別克費爾干納盆地，連接塔什干，全長約532公里。2024年12月開工，2026年隧道工程持續推進，目前預計2031年營運。全線通車後，可使中國至伊朗北方走廊縮短約900公里，並與 INSTC 在塔什干形成間接銜接。",
         "source": "Trend News Agency · Railway Gazette International"
       }
     },
@@ -487,7 +487,7 @@
     { "symbol": "line", "color": "#1565C0", "weight": 3,   "dash": null,   "label": "INSTC 西線・俄羅斯段（巴庫→阿斯特拉罕→莫斯科）" },
     { "symbol": "line", "color": "#00ACC1", "weight": 2.5, "dash": "8,5",  "label": "INSTC 裏海跨海線（安扎利→阿克陶→阿斯特拉罕）" },
     { "symbol": "line", "color": "#4FC3F7", "weight": 2.5, "dash": null,   "label": "中伊北方走廊（跨亞鐵路・西安→德黑蘭・已運營）" },
-    { "symbol": "line", "color": "#81D4FA", "weight": 2,   "dash": "10,5", "label": "中吉烏鐵路 CKU（2026年關鍵路段突破）" },
+    { "symbol": "line", "color": "#81D4FA", "weight": 2,   "dash": "10,5", "label": "中吉烏鐵路 CKU（在建，預計2031年營運）" },
     { "symbol": "line", "color": "#90CAF9", "weight": 2.5, "dash": null,   "label": "CPEC ML-1 主幹鐵路（巴基斯坦升級在建）" },
     { "symbol": "dot",  "color": "#e74c3c", "pulse": true,  "label": "重要口岸・港口（班達爾阿巴斯・巴庫・阿斯特拉罕等）" },
     { "symbol": "dot",  "color": "#f1c40f", "pulse": false, "label": "首都・樞紐城市（莫斯科・德黑蘭・孟買等）" },

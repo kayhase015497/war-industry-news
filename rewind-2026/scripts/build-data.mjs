@@ -30,4 +30,5 @@ const maps = picked.map(m => {
   return { ...rest, summary: whole(d.infoPanel?.paragraphs?.[0] || rest.summary), title: d.meta?.title || m.title, region: r.b, table: r.table, intel };
 });
 fs.writeFileSync(path.join(root, 'public/data.json'), JSON.stringify({ subtitle: theme.subtitle, categories: theme.themes, series: idx.seriesLabels, tour: theme.tour, maps }));
+fs.copyFileSync(path.join(yr, 'public/bases.json'), path.join(root, 'public/bases.json'));
 console.log(`rewind: ${maps.length} 張（隱藏 ${idx.maps.length - maps.length}），沙盤 ${maps.filter(m => m.table).length}、全球尺度 ${maps.filter(m => !m.table).length}`);

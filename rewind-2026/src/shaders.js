@@ -148,3 +148,6 @@ void main(){ float r = length(vQ), t = fract(uTime * 0.38 + vP); float a = ss(0.
 
 export const dotVert = /* glsl */`attribute vec3 aCol; attribute float aS; uniform float uPx; varying vec3 vC; varying float vA; void main(){ vC = aCol; vA = step(0.01, aS); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = aS * uPx; }`;
 export const dotFrag = /* glsl */`varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = ss(1.0, 0.0, r); if (r > 1.0) discard; gl_FragColor = vec4(mix(vC, vec3(1.0), ss(0.45, 0.0, r) * 0.8) * 1.5, a * a * vA);${END}}`;
+
+// 軍事基地：實心色點，不混白，才看得出類型顏色
+export const baseFrag = /* glsl */`varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float e = ss(0.98, 0.70, r); gl_FragColor = vec4(mix(vec3(0.01, 0.02, 0.05), vC, e), 0.95 * vA);${END}}`;
