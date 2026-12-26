@@ -6,7 +6,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { mesh as topoMesh } from 'topojson-client';
 import topo50 from 'world-atlas/countries-50m.json';
 import * as S from './shaders.js';
-import { TERRAIN, IS_MOBILE, IS_TOUCH, IN_FRAME, QUALITY, REDUCED, typeColor, isHot, hasDirection, isAirborne } from './config.js';
+import { PARAMS, TERRAIN, IS_MOBILE, IS_TOUCH, IN_FRAME, QUALITY, REDUCED, typeColor, isHot, hasDirection, isAirborne } from './config.js';
 import { RAD, EARTH_M, clamp, lerp, smooth, ease, ll2v, v2ll, basis, angle, near, unwrap, slerpLL, inRing, resample } from './geo.js';
 import { paintBase, paintEvent } from './paint.js';
 
@@ -125,7 +125,7 @@ export async function createEngine(box, onProgress = () => {}) {
 
   /* ---------- 輸入 ---------- */
   const listeners = { user: [], tap: [], hover: [], frame: [], gesture: [] };
-  let freeTouch = !(IN_FRAME && IS_TOUCH);
+  let freeTouch = !(IN_FRAME && IS_TOUCH) || PARAMS.get('full') === '1';
   const applyTouch = () => (el.style.touchAction = freeTouch ? 'none' : 'pan-y'); applyTouch();
   let m0 = null, moved = 0;
   el.addEventListener('contextmenu', e => e.preventDefault());

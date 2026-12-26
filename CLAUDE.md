@@ -53,7 +53,7 @@ war-industry-news/
 │   ├── manifest.json               # 分類／多版本／相關圖等人工設定
 │   ├── scripts/build-index.mjs     # 從 war-map/data 產生 public/index.json
 │   └── dist/                       # 建置產出（需手動 npm run build 後提交）
-├── rewind-2026/                # 2026 Rewind 升級版「事件回顧」：真實地形 3D 地球＋沙盤（舊版 year-review-2026 保留）
+├── rewind-2026/                # 2026 Rewind 升級版「走廊、管道與絲路」主題版：真實地形 3D 地球＋沙盤（舊版 year-review-2026 保留）
 │   ├── scripts/                    # build-data（沿用舊版 manifest）、bake-terrain（烘焙高程與向量）
 │   ├── terrain/                    # 烘焙好的地形素材（已提交，每張地圖一組 webp＋json）
 │   └── dist/                       # 建置產出（需手動 build 後提交）
@@ -172,10 +172,12 @@ war-industry-news/
 - 新增或修改 `war-map/data/*.json` 後：`cd year-review-2026 && npm install && npm run build`，提交 `public/` 與 `dist/`（目前不改 CI）
 - 分類、多版本（`variants`）、相關圖（`related`）、戰役鏈（`series`）、導覽精選（`featured`）、排除項目皆在 `manifest.json`；詳見 `PLAN.md`
 
-## 2026 Rewind 事件回顧（升級版）
+## 2026 Rewind 走廊、管道與絲路（升級版）
 
 - **網址**：`/rewind-2026/dist/index.html`（內嵌建議 `height="600"`）；舊版 `year-review-2026/` 並存，兩版共用 `year-review-2026/manifest.json`，只需維護一份
-- 參數：`#<slug>` 直接開某張沙盤；`?mode=tour` 年度回顧、`?menu=0` 跳過主選單；`?q=high|mid|low` 指定畫質、`?debug` 顯示 FPS、`?renderer=none` 純清單
+- 參數：`#<slug>` 直接開某張沙盤；`?mode=tour` 主題導覽、`?full=1` 蓋板內使用（單指可操作、隱藏全螢幕鈕）、`?menu=0` 跳過主選單；`?q=high|mid|low` 指定畫質、`?debug` 顯示 FPS、`?renderer=none` 純清單
+- **收錄範圍**由 `theme.json` 決定：只收歷史路線、走廊、能源、礦產、災害。戰事衝突與軍事一律隱藏（使用者決定：事件沒有從頭追到尾，停在某一天會讓讀者誤會還沒結束）；`hide` 逐張隱藏、`move` 改主題、`tour` 為四章導覽順序、`related` 補相關圖。舊版仍收錄全部地圖。戰事類新地圖不必重建這一版
+- **全螢幕蓋板嵌入碼**：範本與測試頁在 `rewind-2026/embed.html`，用 HTML `popover` 屬性，不需 JavaScript；封面圖 `rewind-2026/cover.jpg`
 - 跨度 36 度以內的地圖升起沙盤（實際高程，依起伏自動誇張並在畫面標示倍率），更大的地圖直接畫在地球上；範圍計算在 `scripts/region.mjs`
 - 內容原則：路線標題寫明「→」才顯示流動方向，標題寫明無人機／飛彈／空運等才升成弧線（`src/config.js`）；使用者決定**不要遊戲功能**（分數、職階、挑戰、解鎖），也不做爆炸、擊殺等效果
 - 架構：three.js WebGL2（`WebGLRenderer`＋GLSL），`src/engine.js` 引擎、`src/shaders.js`、`src/main.js` 介面；國名在 `src/labels.json`

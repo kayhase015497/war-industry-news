@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>嵌入碼測試頁</title>
+<style>body{margin:0;font:17px/1.9 'Noto Sans TC',sans-serif;color:#222;background:#fff}main{max-width:680px;margin:0 auto;padding:24px 16px 80px}h1{font-size:26px;line-height:1.4}</style>
+</head>
+<body><main>
+<h1>嵌入碼測試頁</h1>
+<p>這頁模擬新聞內文，用來確認「點擊後全螢幕蓋板」的按鈕能不能用。下方區塊就是要貼進後台的嵌入碼。</p>
+<!-- 嵌入碼開始 -->
+<figure style="margin:0">
+  <button type="button" popovertarget="rw26" style="display:block;width:100%;padding:0;border:0;background:#03050b;cursor:pointer;text-align:center">
+    <img src="https://kayhase015497.github.io/war-industry-news/rewind-2026/cover.jpg" alt="2026 Rewind 走廊、管道與絲路" style="display:block;width:100%;height:auto">
+    <span style="display:block;padding:14px;background:#f2c77a;color:#3a2c14;font-size:18px;font-weight:700">點擊開啟全螢幕互動地圖</span>
+  </button>
+  <div id="rw26" popover="auto" style="width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#03050b;overflow:hidden">
+    <button type="button" popovertarget="rw26" popovertargetaction="hide" style="display:block;width:100%;height:44px;padding:0 16px;border:0;background:#0b101c;color:#f2c77a;font-size:16px;text-align:right;cursor:pointer">✕ 關閉，回到文章</button>
+    <iframe src="https://kayhase015497.github.io/war-industry-news/rewind-2026/dist/index.html?full=1" style="display:block;width:100%;height:calc(100% - 44px);border:0" loading="lazy" allow="fullscreen" title="2026 Rewind 走廊、管道與絲路"></iframe>
+  </div>
+  <figcaption style="font-size:0.8em;color:#666;margin-top:4px">2026 Rewind 走廊、管道與絲路｜高程 Terrain Tiles（Mapzen、AWS）、國界 Natural Earth、地球影像 Solar System Scope｜張威翔製圖</figcaption>
+</figure>
+<!-- 嵌入碼結束 -->
+<p>內文繼續。關閉蓋板後應該會回到這裡，捲動位置不變。</p><p>（測試用段落）</p><p>（測試用段落）</p><p>（測試用段落）</p><p>（測試用段落）</p><p>（測試用段落）</p>
+</main></body></html>

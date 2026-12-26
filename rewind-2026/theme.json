@@ -1,0 +1,22 @@
+{
+  "subtitle": "走廊、管道與絲路",
+  "themes": {
+    "history": { "label": "古代與歷史路線", "color": "#f08a6c", "lead": "鐵路與管線出現以前，貨物怎麼跨過歐亞大陸", "from": "reference" },
+    "corridor": { "label": "現代走廊與產業", "color": "#2fd4d4", "lead": "同一片土地，換成鐵路、口岸與港口來走", "from": "corridor" },
+    "energy": { "label": "管道與能源", "color": "#ffc233", "lead": "油氣從哪裡來，又得經過誰的土地", "from": "energy" },
+    "minerals": { "label": "礦產", "color": "#b57bff", "lead": "電池與稀土的源頭，誰在排隊", "from": "minerals" },
+    "disaster": { "label": "災害與生態", "color": "#4cd97b", "lead": "", "from": "disaster" }
+  },
+  "move": { "hump_airlift_remains_handover_20261112": "history" },
+  "hide": [
+    "ukraine_drone_energy_20260521", "ukraine_strikes_russia_energy_jun2026", "rostov_oil_terminal_strike_20261009",
+    "ukraine_bio_labs_odni", "greater_israel_map", "beijing_heli_crashes"
+  ],
+  "tour": [
+    "silk_road_empires_100ce", "yemen_coffee_mocha_history", "hump_airlift_remains_handover_20261112", "sogdian_silk_road_tang",
+    "titr_trans_caspian_route_2026", "kazakhstan_eurasia_nodes_2026", "instc_corridor_2026", "malaysia_ecrl_opening_20261212",
+    "europe_russia_energy_20260509", "kazakhstan_energy_minerals_europe_2026", "qatar_north_field_hormuz_delay_20261205", "venezuela_oil_us_china_russia_2026",
+    "drc_cobalt_egc_monopoly_20261202", "india_rosatom_mali_lithium_20261209"
+  ],
+  "related": [["sogdian_silk_road_tang", "titr_trans_caspian_route_2026"], ["silk_road_empires_100ce", "titr_trans_caspian_route_2026"]]
+}
