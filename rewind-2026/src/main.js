@@ -17,7 +17,7 @@ const ICO = {
 
 let E = null, data, maps;
 const cache = new Map(); const detail = s => cache.get(s) || (cache.set(s, json(`${WM}data/${s}.json`)), cache.get(s));
-const S = { mode: 'menu', cats: new Set(), theme: null, bases: false, bmode: false, op: null, sel: null, seen: new Set(store.get('seen', [])), intel: new Set(store.get('intel', [])), tour: null, labels: true, measure: null };
+const S = { mode: 'menu', cats: new Set(), theme: null, paused: null, bases: false, bmode: false, op: null, sel: null, seen: new Set(store.get('seen', [])), intel: new Set(store.get('intel', [])), tour: null, labels: true, measure: null };
 const BASE_T = ['一般基地', '核武基地', '無人機基地', 'NATO 基地'], BASE_C = ['#58a6ff', '#ff4433', '#ffc21f', '#b48cff'];
 const OPS = { 'United States': '美國', Turkiye: '土耳其', 'United Kingdom': '英國', Russia: '俄羅斯', India: '印度', Israel: '以色列', 'United Arab Emirates': '阿聯', Singapore: '新加坡', France: '法國', China: '中國大陸', Canada: '加拿大', Netherlands: '荷蘭', Australia: '澳洲', Italy: '義大利', 'Saudi Arabia': '沙烏地阿拉伯', Bangladesh: '孟加拉', Japan: '日本', Pakistan: '巴基斯坦', Iran: '伊朗' };
 const NUKE = '../../nuclear-globe/dist/index.html';
@@ -66,6 +66,7 @@ function build() {
   <div class="rw-hud" id="rw-hud"><div id="rw-probe"></div><div class="rw-hud__b"><button id="rw-h-tilt" title="切換俯視／斜視">${ICO.tilt}<span>視角</span></button><button id="rw-h-rule" title="量測距離與地形剖面" aria-pressed="false">${ICO.rule}<span>剖面</span></button></div></div>
   <div class="rw-rule" id="rw-rule" hidden></div>
   <div class="rw-tour" id="rw-tour" hidden></div>
+  <div class="rw-resume" id="rw-resume" hidden></div>
   <section class="rw-arch" id="rw-arch" hidden></section>
   <div class="rw-tip" id="rw-tip" hidden></div><div class="rw-hint" id="rw-hint">用兩指移動地球，或開全螢幕單指操作</div><div class="rw-toast" id="rw-toast"></div>
   <div class="rw-ov" id="rw-ov" hidden><div><button class="rw-home" data-home hidden>${ICO.back}回主選單</button><span></span><button data-close aria-label="關閉">${ICO.x}關閉</button></div><iframe title="原始地圖" allowfullscreen></iframe></div>`;
@@ -109,7 +110,7 @@ async function fullscreen() {
 document.addEventListener('fullscreenchange', () => { if (E && IN_FRAME && IS_TOUCH) E.setFreeTouch(!!document.fullscreenElement); });
 
 /* ---------- 模式 ---------- */
-function reset() { leaveBases(); tourEnd(true); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
+function reset() { leaveBases(); resumeBar(null); tourEnd(true); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
 function menu() { reset(); setMode('menu'); S.theme = null; S.cats = new Set(Object.keys(data.categories)); sync(); if (!E) return archive(true); offset(); E.home({ dist: wide() ? 3.0 : 4.1, lat: 24 }).then(ok => ok && S.mode === 'menu' && E.spin(true)); }
 function explore() { reset(); setMode('explore'); if (!E) return archive(true); offset(); E.home().then(ok => ok && !S.sel && S.mode === 'explore' && E.spin(true)); if (!store.get('told', 0)) { store.set('told', 1); toast(IS_TOUCH ? '點光柱上的圓點，開啟該地區的沙盤' : '點圓點開啟沙盤；拖曳移動、滾輪縮放、右鍵旋轉'); } }
 /* 軍事基地：可當圖層疊在任何地圖上，也可從主選單單獨看 */
@@ -167,7 +168,7 @@ function drawLabels() {
 /* ---------- 選取 ---------- */
 let selN = 0;
 async function select(m, variant, opt = {}) {
-  const my = ++selN; leaveBases(); if (S.tour && !opt.tour) tourEnd(true); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
+  const my = ++selN; leaveBases(); if (S.tour && !opt.tour) { resumeBar(S.tour); tourEnd(true); } measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
   const slug = variant || m.slug; let d; try { d = await detail(slug); } catch (e) { return toast('地圖資料載入失敗，請再點一次'); } if (my !== selN) return;
   const same = S.sel?.m === m; setMode(opt.tour ? 'tour' : 'explore'); S.sel = { m, slug, d, items: intelOf(m, d), i: -1 }; S.seen.add(m.slug); store.set('seen', [...S.seen]); history.replaceState(null, '', '#' + m.slug); sfx.play('select');
   marks(); dossier(); visited(); offset(); if (!E) { $('#rw-arch').hidden = true; return; }
@@ -243,7 +244,14 @@ function tourGo(n) {
 }
 const ppIcon = () => { const b = $('#rw-tour [data-a=pp]'); if (b) { b.innerHTML = S.tour.auto ? ICO.pause : ICO.play; b.setAttribute('aria-label', S.tour.auto ? '暫停自動播放' : '繼續自動播放'); } };
 function tourPause() { S.tour.auto = false; ppIcon(); }
-function tourStop(then) { S.tour = null; $('#rw-tour').hidden = true; setMode('explore'); dossier(); offset(); if (then) then(); else E.flyTo(E.frameOf(S.sel.m), 800); }
+/* 停下細看後保留進度，按「繼續導覽」從下一張接著走 */
+function resumeBar(t) {
+  S.paused = t ? { L: t.L, i: t.i } : null; const el = $('#rw-resume'); el.hidden = !t; if (!t) return; const n = t.L[t.i + 1];
+  el.innerHTML = `<button data-go><b>${n ? '繼續導覽' : '完成導覽'}</b>${n ? `<span>下一張：${esc(n.shortTitle)}</span>` : ''}${ICO.next}</button><button data-x aria-label="結束導覽">${ICO.x}</button>`;
+  $('[data-go]', el).onclick = () => { const p = S.paused; leaveBases(); resumeBar(null); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; S.tour = { L: p.L, i: p.i, auto: true, t: 0 }; setMode('tour'); $('#rw-tour').hidden = false; tourGo(1); };
+  $('[data-x]', el).onclick = () => resumeBar(null);
+}
+function tourStop(then) { resumeBar(S.tour); S.tour = null; $('#rw-tour').hidden = true; setMode('explore'); dossier(); offset(); if (then) then(); else E.flyTo(E.frameOf(S.sel.m), 800); }
 function tourEnd(silent) { if (!S.tour) return; S.tour = null; $('#rw-tour').hidden = true; if (!silent) menu(); }
 
 /* ---------- 檔案（清單、搜尋、無 3D 備援） ---------- */
