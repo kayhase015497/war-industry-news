@@ -292,9 +292,9 @@ export async function createEngine(box, onProgress = () => {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); chainObj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); chainObj.frustumCulled = false; chainObj.renderOrder = 5; scene.add(chainObj);
   }
   function setBases(rows, colors) {
-    if (basesObj) { basesObj.visible = !!rows; if (rows) return; } if (!rows) return; baseRows = rows; const p = [], c = [], sz = [], col = new THREE.Color(), v = V();
-    rows.forEach(r => { ll2v(r[0], r[1], 1 + globeLand(r[0], r[1]) * 0.024 + 0.003, v); p.push(v.x, v.y, v.z); col.set(colors[r[2]]); c.push(col.r, col.g, col.b); sz.push(r[2] ? 7 : 5); });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(sz, 1)); basesObj = new THREE.Points(g, mat(S.dotVert, S.dotFrag, U, ADD)); basesObj.frustumCulled = false; basesObj.renderOrder = 4; scene.add(basesObj);
+    if (basesObj) { scene.remove(basesObj); disposeOf(basesObj); basesObj = null; } if (!rows?.length) return; baseRows = rows; const p = [], c = [], sz = [], col = new THREE.Color(), v = V();
+    rows.forEach(r => { ll2v(r[0], r[1], 1 + globeLand(r[0], r[1]) * 0.024 + 0.003, v); p.push(v.x, v.y, v.z); col.set(colors[r[2]]); c.push(col.r, col.g, col.b); sz.push(r[2] ? 8 : 5.5); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(sz, 1)); basesObj = new THREE.Points(g, mat(S.dotVert, S.baseFrag, U, { transparent: true, depthWrite: false })); basesObj.frustumCulled = false; basesObj.renderOrder = 4; scene.add(basesObj);
   }
   function pickBase(x, y) { if (!basesObj?.visible) return null; let best = null, bd = IS_TOUCH ? 18 : 10; for (const r of baseRows) { const p = project(r[0], r[1]); if (!p.vis) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = r; } } return best; }
 

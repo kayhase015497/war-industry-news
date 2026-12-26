@@ -3,6 +3,7 @@ import LABELS from './labels.json';
 import { PARAMS, DEBUG, NO3D, IN_FRAME, IS_TOUCH, WM, REDUCED, typeColor, isHot, esc } from './config.js';
 import { clamp, km, near } from './geo.js';
 import { sfx } from './sfx.js';
+import { music } from './music.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = $('#rw'), ui = $('#rw-ui');
@@ -11,13 +12,16 @@ const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`
 const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const ICO = {
   play: I('M7 4.5v15l12-7.5z'), pause: I('M7 5v14M17 5v14'), x: I('M5 5l14 14M19 5L5 19'), list: I('M4 6h16M4 12h16M4 18h10'), home: I('M4 11l8-7 8 7v9h-5v-6H9v6H4z'),
-  layers: I('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'), snd: I('M4 9h4l5-4v14l-5-4H4zM17 9c1.5 1.5 1.5 4.5 0 6'), full: I('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), tilt: I('M3 17l9-4 9 4-9 4zM12 13V4M9 7l3-3 3 3'),
+  layers: I('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'), note: I('M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'), snd: I('M4 9h4l5-4v14l-5-4H4zM17 9c1.5 1.5 1.5 4.5 0 6'), full: I('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), tilt: I('M3 17l9-4 9 4-9 4zM12 13V4M9 7l3-3 3 3'),
   rule: I('M3 17L17 3l4 4L7 21zM8 12l2 2M12 8l2 2'), prev: I('M15 5l-7 7 7 7'), next: I('M9 5l7 7-7 7'), scan: I('M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16')
 };
 
 let E = null, data, maps;
 const cache = new Map(); const detail = s => cache.get(s) || (cache.set(s, json(`${WM}data/${s}.json`)), cache.get(s));
-const S = { mode: 'menu', cats: new Set(), theme: null, sel: null, seen: new Set(store.get('seen', [])), intel: new Set(store.get('intel', [])), tour: null, labels: true, measure: null };
+const S = { mode: 'menu', cats: new Set(), theme: null, bases: false, bmode: false, op: null, sel: null, seen: new Set(store.get('seen', [])), intel: new Set(store.get('intel', [])), tour: null, labels: true, measure: null };
+const BASE_T = ['一般基地', '核武基地', '無人機基地', 'NATO 基地'], BASE_C = ['#58a6ff', '#ff4433', '#ffc21f', '#b48cff'];
+const OPS = { 'United States': '美國', Turkiye: '土耳其', 'United Kingdom': '英國', Russia: '俄羅斯', India: '印度', Israel: '以色列', 'United Arab Emirates': '阿聯', Singapore: '新加坡', France: '法國', China: '中國大陸', Canada: '加拿大', Netherlands: '荷蘭', Australia: '澳洲', Italy: '義大利', 'Saudi Arabia': '沙烏地阿拉伯', Bangladesh: '孟加拉', Japan: '日本', Pakistan: '巴基斯坦', Iran: '伊朗' };
+const NUKE = '../../nuclear-globe/dist/index.html';
 const color = m => data.categories[m.category]?.color || '#8fa3c7', by = s => maps.find(m => m.slug === s);
 const setMode = m => { S.mode = m; root.dataset.mode = m; };
 const wide = () => root.clientWidth > 700;
@@ -37,7 +41,7 @@ async function boot() {
   $('#rw-load').classList.add('is-done'); setTimeout(() => $('#rw-load').remove(), 900);
   beacons(); sync();
   const h = by(decodeURIComponent(location.hash.slice(1)));
-  if (!E) { setMode('explore'); archive(true); } else if (h) { setMode('explore'); select(h); } else if (PARAMS.get('mode') === 'tour') tour(); else if (PARAMS.get('menu') === '0') explore(); else menu();
+  if (!E) { setMode('explore'); archive(true); } else if (h) { setMode('explore'); select(h); } else if (PARAMS.get('mode') === 'tour') tour(); else if (PARAMS.get('mode') === 'bases') basesMode(); else if (PARAMS.get('mode') === 'nuclear') { menu(); nuke(); } else if (PARAMS.get('menu') === '0') explore(); else menu();
   if (DEBUG) debug();
 }
 
@@ -47,17 +51,18 @@ function build() {
   <header class="rw-top"><button class="rw-logo" id="rw-logo" aria-label="回主選單"><b>2026 REWIND</b><span>${esc(data.subtitle)}</span></button>
     <span class="rw-by">張威翔</span>
     <nav class="rw-tools" aria-label="工具">
-      <button id="rw-t-list" title="地圖檔案">${ICO.list}<span>檔案</span></button><button id="rw-t-layers" title="圖層與篩選" aria-expanded="false">${ICO.layers}<span>圖層</span></button><button id="rw-t-full" title="全螢幕">${ICO.full}<span>全螢幕</span></button></nav></header>
+      <button id="rw-t-music" title="播放或關閉音樂" aria-label="音樂" aria-pressed="false">${ICO.note}<span>音樂</span></button><button id="rw-t-list" title="地圖檔案">${ICO.list}<span>檔案</span></button><button id="rw-t-layers" title="圖層與篩選" aria-expanded="false">${ICO.layers}<span>圖層</span></button><button id="rw-t-full" title="全螢幕">${ICO.full}<span>全螢幕</span></button></nav></header>
   <section class="rw-pop" id="rw-layers" hidden><h3>主題</h3><div class="rw-cats">${Object.entries(data.categories).map(([k, c]) => `<button data-c="${k}" aria-pressed="true" style="--c:${c.color}"><i></i>${esc(c.label)}<em>${maps.filter(m => m.category === k).length}</em></button>`).join('')}</div>
-    <h3>圖層</h3><div class="rw-sw"><button id="rw-l-label" aria-pressed="true">國名</button><button id="rw-l-snd" aria-pressed="false">音效</button></div>
+    <h3>圖層</h3><div class="rw-sw"><button id="rw-l-label" aria-pressed="true">國名</button><button id="rw-l-bases" aria-pressed="false">軍事基地</button><button id="rw-l-snd" aria-pressed="false">操作音效</button></div>
     <h3>畫質</h3><div class="rw-sw" id="rw-q">${[['high', '高'], ['mid', '中'], ['low', '省電']].map(q => `<button data-q="${q[0]}">${q[1]}</button>`).join('')}</div>
     <p class="rw-fine">光柱高度＝該地圖的標記數。雲層為裝飾，不是即時氣象。</p>
     <p class="rw-fine rw-hm">鍵盤：WASD 移動、Q／E 旋轉、R／F 傾斜、+／− 縮放</p>
-    <p class="rw-fine">製作：張威翔｜高程：Terrain Tiles（Mapzen、AWS Open Data）｜國界、河流：Natural Earth｜地球影像：Solar System Scope（CC BY 4.0）</p></section>
+    <p class="rw-fine">製作：張威翔｜高程：Terrain Tiles（Mapzen、AWS Open Data）｜國界、河流：Natural Earth｜地球影像：Solar System Scope（CC BY 4.0）｜音樂：Scott Buckley〈Incredulity〉（CC BY 4.0）</p></section>
   <section class="rw-menu" id="rw-menu"><p class="rw-menu__k">戰爭即工業力・交錯地帶</p><h1>2026 <br>REWIND</h1><h2>${esc(data.subtitle)}</h2><p class="rw-menu__s">從公元 100 年的絲路，到今年通車的鐵路。<br>${maps.length} 張地圖，看路線怎麼穿過地形。</p>
-    <div class="rw-menu__b"><button id="rw-m-tour"><b>主題導覽</b><span>${data.tour.length} 張地圖分四章，自動飛行</span></button><button id="rw-m-exp"><b>自由探索</b><span>依主題瀏覽全部地圖</span></button></div></section>
+    <div class="rw-menu__b"><button id="rw-m-tour"><b>主題導覽</b><span>${data.tour.length} 張地圖分四章，自動飛行</span></button><button id="rw-m-exp"><b>自由探索</b><span>依主題瀏覽全部地圖</span></button><button id="rw-m-bases"><b>全球軍事基地</b><span>1,232 座，看誰在哪裡駐軍</span></button><button id="rw-m-nuke"><b>全球核試爆</b><span>1945 至 2017 年，逐次重播</span></button></div></section>
   <nav class="rw-themes" id="rw-themes" aria-label="主題">${Object.entries(data.categories).map(([k, c]) => { const ms = maps.filter(m => m.category === k); return `<div style="--c:${c.color}"><button data-k="${k}" aria-expanded="false"><i></i><b>${esc(c.label)}</b><em>${ms.length}</em></button><div hidden>${items(ms)}</div></div>`; }).join('')}</nav>
   <div class="rw-strip" id="rw-strip" hidden></div>
+  <section class="rw-bases" id="rw-bases" aria-label="全球軍事基地" hidden></section>
   <aside class="rw-dos" id="rw-dos" aria-label="地圖說明"></aside>
   <div class="rw-hud" id="rw-hud"><div id="rw-probe"></div><div class="rw-hud__b"><button id="rw-h-tilt" title="切換俯視／斜視">${ICO.tilt}<span>視角</span></button><button id="rw-h-rule" title="量測距離與地形剖面" aria-pressed="false">${ICO.rule}<span>剖面</span></button></div></div>
   <div class="rw-rule" id="rw-rule" hidden></div>
@@ -66,10 +71,13 @@ function build() {
   <div class="rw-tip" id="rw-tip" hidden></div><div class="rw-hint" id="rw-hint">用兩指移動地球，或開全螢幕單指操作</div><div class="rw-toast" id="rw-toast"></div>
   <div class="rw-ov" id="rw-ov" hidden><div><span></span><button aria-label="關閉">${ICO.x}關閉</button></div><iframe title="原始地圖" allowfullscreen></iframe></div>`;
   const on = (id, f) => ($(id).onclick = f);
-  on('#rw-logo', menu); on('#rw-m-tour', () => tour()); on('#rw-m-exp', explore);
+  on('#rw-logo', menu); const enter = f => () => { if (store.get('music', true) && !music.on) music.set(true); f(); };
+  on('#rw-m-tour', enter(() => tour())); on('#rw-m-exp', enter(explore)); on('#rw-m-bases', enter(basesMode));
+  on('#rw-t-music', () => { music.set(!music.on); store.set('music', music.on); }); music.onChange(v => $('#rw-t-music').setAttribute('aria-pressed', v)); music.watch(root); on('#rw-m-nuke', nuke);
   on('#rw-t-list', () => archive()); on('#rw-t-full', fullscreen); on('#rw-t-layers', () => layers());
   $('.rw-cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.c; S.cats.has(k) ? S.cats.delete(k) : S.cats.add(k); S.theme = null; sync(); };
   on('#rw-l-label', e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); });
+  on('#rw-l-bases', async () => { S.op = null; await setBases(!S.bases); if (S.bases) toast('點基地看名稱與營運國'); });
   on('#rw-l-snd', e => { sfx.set(!sfx.enabled); e.currentTarget.setAttribute('aria-pressed', sfx.enabled); sfx.play('select'); });
   $('#rw-q').onclick = e => { const q = e.target.dataset.q; if (q && E) { E.setTier(q); layers(true); } };
   on('#rw-h-tilt', () => { if (!E) return; const f = S.sel ? E.frameOf(S.sel.m) : null, flat = E.cam.pitch > 12; E.flyTo({ pitch: flat ? 0 : f ? 50 : 45, dist: flat ? E.cam.dist : Math.min(E.cam.dist, f ? 9 : 0.9), head: flat ? 0 : E.cam.head, r: E.cam.r }, 900); });
@@ -79,7 +87,7 @@ function build() {
   $('#rw-themes').onclick = go; $('#rw-strip').onclick = go;
   document.addEventListener('keydown', e => {
     if (/input|textarea/i.test(e.target.tagName) && e.target.type !== 'range') return;
-    if (e.key === 'Escape') { if (!$('#rw-ov').hidden) closeOv(); else if (!$('#rw-arch').hidden) archive(false, true); else if (S.measure) measure(false); else if (S.tour) tourEnd(); else if (S.sel) back(); }
+    if (e.key === 'Escape') { if (!$('#rw-ov').hidden) closeOv(); else if (!$('#rw-arch').hidden) archive(false, true); else if (S.measure) measure(false); else if (S.tour) tourEnd(); else if (S.sel) back(); else if (S.mode === 'bases') menu(); }
     if (S.sel && e.key === '.') stepIntel(1); if (S.sel && e.key === ',') stepIntel(-1);
   });
 }
@@ -104,15 +112,31 @@ async function fullscreen() {
 document.addEventListener('fullscreenchange', () => { if (E && IN_FRAME && IS_TOUCH) E.setFreeTouch(!!document.fullscreenElement); });
 
 /* ---------- 模式 ---------- */
-function reset() { tourEnd(true); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
+function reset() { leaveBases(); tourEnd(true); measure(false); $('#rw-layers').hidden = true; $('#rw-arch').hidden = true; $('#rw-sum')?.remove(); if (S.sel) { S.sel = null; E?.clearScenario(); marks(); dossier(); } E?.setArcs(null); history.replaceState(null, '', location.pathname + location.search); offset(); }
 function menu() { reset(); setMode('menu'); S.theme = null; S.cats = new Set(Object.keys(data.categories)); sync(); if (!E) return archive(true); offset(); E.home({ dist: wide() ? 3.0 : 4.1, lat: 24 }).then(ok => ok && S.mode === 'menu' && E.spin(true)); }
 function explore() { reset(); setMode('explore'); if (!E) return archive(true); offset(); E.home().then(ok => ok && !S.sel && S.mode === 'explore' && E.spin(true)); if (!store.get('told', 0)) { store.set('told', 1); toast(IS_TOUCH ? '點光柱上的圓點，開啟該地區的沙盤' : '點圓點開啟沙盤；拖曳移動、滾輪縮放、右鍵旋轉'); } }
+/* 軍事基地：可當圖層疊在任何地圖上，也可從主選單單獨看 */
+let baseRows = null;
+async function setBases(on) {
+  if (!E) return false; if (on && !baseRows) try { baseRows = await json('./bases.json'); } catch (e) { toast('基地資料載入失敗，請再試一次'); on = false; }
+  S.bases = on; E.setBases(on ? baseRows.filter(b => !S.op || (S.op === '*' ? !TOP.includes(b[3]) : b[3] === S.op)) : null, BASE_C); $('#rw-l-bases').setAttribute('aria-pressed', on); $('#rw-tip').hidden = true; return on;
+}
+const TOP = ['United States', 'Turkiye', 'United Kingdom', 'Russia', 'India'];
+async function basesMode() {
+  if (!E) return openOv(`${WM}military-bases-world.html`, '全球軍事基地'); reset(); setMode('bases'); S.op = null; S.cats = new Set(); sync(); offset(); E.home({ lat: 28 }).then(ok => ok && S.mode === 'bases' && E.spin(true));
+  if (!await setBases(true) || S.mode !== 'bases') return; S.bmode = true; const n = o => baseRows.filter(b => (o === '*' ? !TOP.includes(b[3]) : b[3] === o)).length, all = baseRows.length, row = (k, t, v) => `<button data-o="${k}" aria-pressed="${k === ''}"><span>${t}</span><i style="width:${(v / all) * 100}%"></i><em>${v.toLocaleString()}</em></button>`, el = $('#rw-bases');
+  el.innerHTML = `<h2>全球軍事基地</h2><div class="rw-bases__o">${row('', '全部', all)}${TOP.map(o => row(o, OPS[o], n(o))).join('')}${row('*', `其他 ${new Set(baseRows.map(b => b[3])).size - TOP.length} 國`, n('*'))}</div><div class="rw-bases__k">${BASE_T.map((t, i) => `<span><i style="background:${BASE_C[i]}"></i>${t}</span>`).join('')}</div><p class="rw-fine">依營運國計算，點基地看名稱。資料：World BEYOND War，張威翔整理。</p><button class="rw-bases__l">開啟可搜尋的完整地圖</button>`; el.hidden = false;
+  el.onclick = e => { const b = e.target.closest('[data-o]'); if (e.target.closest('.rw-bases__l')) return openOv(`${WM}military-bases-world.html`, '全球軍事基地'); if (!b) return; S.op = b.dataset.o || null; $$('[data-o]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx.play('tick'); setBases(true); };
+}
+function leaveBases() { if (S.mode === 'bases' || S.bmode) { S.bmode = false; S.op = null; $('#rw-bases').hidden = true; setBases(false); S.cats = new Set(Object.keys(data.categories)); S.theme = null; sync(); } }
+function nuke() { openOv(NUKE, '全球核試爆 1945–2017'); }
 function back() { if (S.tour) return tourEnd(); S.sel = null; E?.clearScenario(); E?.setArcs(null); marks(); dossier(); measure(false); history.replaceState(null, '', location.pathname + location.search); offset(); E?.home(); }
 function offset() {   // 畫面中心避開面板
   if (!E) return; const w = root.clientWidth, h = root.clientHeight;
   if (S.mode === 'menu') return wide() ? E.setOffset(-w * 0.2, 0) : E.setOffset(0, h * 0.24);
   if (S.tour) return E.setOffset(0, h * (wide() ? 0.09 : 0.14));
   if (S.sel) return wide() ? E.setOffset(panelW() / 2, 0) : E.setOffset(0, h * ($('#rw-dos').classList.contains('is-min') ? 0.06 : 0.22));
+  if (S.mode === 'bases') return wide() ? E.setOffset(-110, 0) : E.setOffset(0, h * 0.17);
   E.setOffset(S.mode === 'explore' && wide() ? -90 : 0, S.mode === 'explore' ? 20 : 0);
 }
 
@@ -146,7 +170,7 @@ function drawLabels() {
 /* ---------- 選取 ---------- */
 let selN = 0;
 async function select(m, variant, opt = {}) {
-  const my = ++selN; if (S.tour && !opt.tour) tourEnd(true); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
+  const my = ++selN; leaveBases(); if (S.tour && !opt.tour) tourEnd(true); measure(false); $('#rw-arch').hidden = true; $('#rw-layers').hidden = true; $('#rw-tip').hidden = true;
   const slug = variant || m.slug; let d; try { d = await detail(slug); } catch (e) { return toast('地圖資料載入失敗，請再點一次'); } if (my !== selN) return;
   const same = S.sel?.m === m; setMode(opt.tour ? 'tour' : 'explore'); S.sel = { m, slug, d, items: intelOf(m, d), i: -1 }; S.seen.add(m.slug); store.set('seen', [...S.seen]); history.replaceState(null, '', '#' + m.slug); sfx.play('select');
   marks(); dossier(); visited(); offset(); if (!E) { $('#rw-arch').hidden = true; return; }
@@ -200,6 +224,7 @@ function hud(p) { const s = E?.scenario; const base = s?.H ? `地形誇張 ${s.e
 function onHover(x, y) { const n = performance.now(); if (n - hx < 70 || E.flying) return; hx = n; const p = E.pick(x, y); if (S.sel) hud(p); if (S.sel && !S.measure) E.el.style.cursor = E.pickShape(x, y) ? 'pointer' : ''; else E.el.style.cursor = S.measure ? 'crosshair' : ''; }
 function onTap(x, y) {
   if (S.measure) return measureAt(E.pick(x, y));
+  if (S.bases && !(S.sel && E.scenario?.H)) { const b = E.pickBase(x, y), t = $('#rw-tip'); t.hidden = !b; if (b) { t.innerHTML = `<b>${esc(b[5])}</b><span>所在：${esc(b[4])}</span><span>營運國：${esc(OPS[b[3]] || b[3])}</span><em style="color:${BASE_C[b[2]]}">${BASE_T[b[2]]}</em>`; t.style.transform = `translate(${clamp(x + 12, 8, E.size.w - 230)}px,${clamp(y - 10, 60, E.size.h - 110)}px)`; return; } }
   if (S.sel) { const p = E.pick(x, y); hud(p); const k = E.pickShape(x, y), i = S.sel.items.findIndex(q => q.k === k); if (i >= 0) S.tour ? tourStop(() => intel(i, false)) : intel(i, false); }
 }
 function measure(on) { const b = $('#rw-h-rule'), r = $('#rw-rule'); S.measure = on && E?.scenario?.H ? { a: null } : null; if (on && !S.measure) toast('此圖跨度太大，沒有沙盤可量測'); b.setAttribute('aria-pressed', !!S.measure); r.hidden = !S.measure; if (S.measure) { E.orbit(false); r.innerHTML = '<p>在沙盤上點兩個位置，看直線距離與沿途地形</p>'; } E?.setMeasure(null); }
@@ -231,7 +256,7 @@ function archive(force, close, only) {
   const list = q => { const g = {}; src.filter(m => !q || (m.title + m.summary + m.date).toLowerCase().includes(q)).sort((x, y) => K.indexOf(x.category) - K.indexOf(y.category)).forEach(m => (g[m.category] ||= []).push(m)); $('div', a).innerHTML = Object.entries(g).map(([k, ms]) => `<h3 style="color:${data.categories[k].color}">${esc(data.categories[k].label)}</h3>${ms.map(m => `<button data-s="${esc(m.slug)}" class="${S.seen.has(m.slug) ? 'seen' : ''}" style="--c:${color(m)}"><span>${esc(m.shortTitle)}</span></button>`).join('')}`).join('') || '<p class="rw-fine">沒有符合的地圖，換個關鍵字試試。</p>'; };
   list(''); const i = $('input', a); if (i) i.oninput = () => list(i.value.trim().toLowerCase()); if (E) $('.rw-x', a).onclick = () => (a.hidden = true); a.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const m = by(b.dataset.s); E ? select(m) : openOv(`${WM}siterep.html?d=${encodeURIComponent(m.slug)}`, m.title); };
 }
-function openOv(u, t) { const o = $('#rw-ov'); $('span', o).textContent = t; $('iframe', o).src = u; o.hidden = false; E?.pause(true); $('button', o).focus(); } function closeOv() { $('#rw-ov').hidden = true; $('#rw-ov iframe').src = 'about:blank'; E?.pause(false); }
+function openOv(u, t) { if (u.startsWith(NUKE)) music.block('nuke', true); const o = $('#rw-ov'); $('span', o).textContent = t; $('iframe', o).src = u; o.hidden = false; E?.pause(true); $('button', o).focus(); } function closeOv() { music.block('nuke', false); $('#rw-ov').hidden = true; $('#rw-ov iframe').src = 'about:blank'; E?.pause(false); }
 
 /* ---------- 結語 ---------- */
 function summary() {
@@ -250,5 +275,5 @@ function tick(resized) {
   if (S.tour?.auto && S.sel && (E.scenario?.ready) && !E.flying) { S.tour.t += dt; const b = $$('.rw-tour__p i')[S.tour.i]; if (b) b.style.width = Math.min(100, (S.tour.t / LEN) * 100) + '%'; if (S.tour.t > LEN) return tourGo(1); }
   const sc = E.scenario; if (sc !== hw) { hw = sc; hud(null); } drawBeacons(); drawMarks(); drawLabels();
 }
-function debug() { const d = document.createElement('pre'); d.className = 'rw-debug'; root.append(d); setInterval(() => (d.textContent = E ? `fps ${E.fps.toFixed(0)}  ${E.tier}\ndist ${E.cam.dist.toFixed(4)} pitch ${E.cam.pitch.toFixed(0)}\n${E.size.w}x${E.size.h}` : 'no 3d'), 500); window.__rw = { S, get E() { return E; }, select, by, maps }; }
+function debug() { const d = document.createElement('pre'); d.className = 'rw-debug'; root.append(d); setInterval(() => (d.textContent = E ? `fps ${E.fps.toFixed(0)}  ${E.tier}\ndist ${E.cam.dist.toFixed(4)} pitch ${E.cam.pitch.toFixed(0)}\n${E.size.w}x${E.size.h}` : 'no 3d'), 500); window.__rw = { S, music, get E() { return E; }, select, by, maps }; }
 boot().catch(e => { console.error(e); $('#rw-load-t').textContent = '載入失敗，請重新整理。' + e.message; });
