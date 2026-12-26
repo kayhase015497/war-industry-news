@@ -291,11 +291,19 @@ export async function createEngine(box, onProgress = () => {}) {
     for (const a of list) { const an = angle(a.from, a.to), r = resample([a.from, [a.to[0], near(a.to[1], a.from[1])]], 80, true), v = r.map((q, i) => ll2v(q[0], q[1], 1.012 + Math.min(0.32, an * 0.22) * Math.sin(Math.PI * i / 80))); col.set(a.color); for (let i = 1; i < v.length; i++) { p.push(...v[i - 1].toArray(), ...v[i].toArray()); const k = 0.35 + 0.65 * i / 80; c.push(col.r * k, col.g * k, col.b * k, col.r * k, col.g * k, col.b * k); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); chainObj = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); chainObj.frustumCulled = false; chainObj.renderOrder = 5; scene.add(chainObj);
   }
+  const BU = { uW: { value: 0.003 }, uK: { value: 1 }, uGrow: { value: 0 }, uFade: { value: 1 }, uGain: { value: 1 }, uPx: U.uPx };
   function setBases(rows, colors) {
-    if (basesObj) { scene.remove(basesObj); disposeOf(basesObj); basesObj = null; } if (!rows?.length) return; baseRows = rows; const p = [], c = [], sz = [], col = new THREE.Color(), v = V();
-    rows.forEach(r => { ll2v(r[0], r[1], 1 + globeLand(r[0], r[1]) * 0.024 + 0.003, v); p.push(v.x, v.y, v.z); col.set(colors[r[2]]); c.push(col.r, col.g, col.b); sz.push(r[2] ? 8 : 5.5); });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(sz, 1)); basesObj = new THREE.Points(g, mat(S.dotVert, S.baseFrag, U, { transparent: true, depthWrite: false })); basesObj.frustumCulled = false; basesObj.renderOrder = 4; scene.add(basesObj);
+    if (basesObj) { scene.remove(basesObj); disposeOf(basesObj); basesObj = null; } if (!rows?.length) return; baseRows = rows; BU.uGain.value = rows.length < 200 ? 2.2 : 1; BU.uGrow.value = REDUCED ? 1 : 0;
+    const n = rows.length, p = [], c = [], sz = [], ab = [], ht = [], col = new THREE.Color(), v = V();
+    rows.forEach(r => { const R = 1 + globeLand(r[0], r[1]) * 0.024 + 0.002; ll2v(r[0], r[1], 1, v); ab.push(v.x, v.y, v.z, R); p.push(v.x * R, v.y * R, v.z * R); col.set(colors[r[2]]); c.push(col.r, col.g, col.b); sz.push((r[2] ? 16 : 11) * (rows.length < 200 ? 1.25 : 1)); ht.push(r[2] ? 0.105 : 0.055); });
+    basesObj = new THREE.Group();
+    const cy = new THREE.CylinderGeometry(0.35, 1, 1, 7, 1, true); cy.translate(0, 0.5, 0); const ig = new THREE.InstancedBufferGeometry(); ig.index = cy.index; ig.setAttribute('position', cy.attributes.position); ig.instanceCount = n;
+    ig.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(ab), 4)); ig.setAttribute('aCol', new THREE.InstancedBufferAttribute(new Float32Array(c), 3)); ig.setAttribute('aHt', new THREE.InstancedBufferAttribute(new Float32Array(ht), 1));
+    const beams = new THREE.Mesh(ig, mat(S.baseVert, S.beamFrag, BU, { ...ADD, side: THREE.DoubleSide })); beams.frustumCulled = false; beams.renderOrder = 5;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(sz, 1));
+    const dots = new THREE.Points(g, mat(S.dotVert, S.baseFrag, BU, { transparent: true, depthWrite: false })); dots.frustumCulled = false; dots.renderOrder = 4; basesObj.add(dots, beams); scene.add(basesObj);
   }
+  function stepBases(dt) { if (!basesObj) return; const k = clamp(cam.dist / 2.2, 0.10, 1); BU.uGrow.value += (1 - BU.uGrow.value) * Math.min(1, dt * 3); BU.uW.value = 0.0034 * k; BU.uK.value = lerp(0.3, 1, k); BU.uFade.value = clamp(1 - U.uDim.value * 0.9, 0, 1); }
   function pickBase(x, y) { if (!basesObj?.visible) return null; let best = null, bd = IS_TOUCH ? 18 : 10; for (const r of baseRows) { const p = project(r[0], r[1]); if (!p.vis) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = r; } } return best; }
 
   /* 量測線：回傳沿線高程（公尺） */
@@ -365,7 +373,7 @@ export async function createEngine(box, onProgress = () => {}) {
     ema.sunLng = ema.sunLng === null ? cam.lng - 48 : lerp(ema.sunLng, near(cam.lng - (scenario ? 28 : 52), ema.sunLng), Math.min(1, dt * 1.2)); ll2v(sunDecl, ema.sunLng, 1, U.uSun.value);
     if (scenario) stepScenario(scenario, dt, time);
     for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; stepScenario(g, dt, time); if (g.dying <= 0) { scene.remove(g.group); disposeOf(g.group); if (U.tEvent.value === g.tex) U.tEvent.value = blank; g.tex.dispose(); ghosts.splice(i, 1); } }
-    updatePillars(dt); applyCam(); listeners.frame.forEach(f => f());
+    updatePillars(dt); stepBases(dt); applyCam(); listeners.frame.forEach(f => f());
     composer ? composer.render(dt) : renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
