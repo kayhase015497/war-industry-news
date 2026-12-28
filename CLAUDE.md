@@ -187,6 +187,12 @@ war-industry-news/
 - 架構：three.js WebGL2（`WebGLRenderer`＋GLSL），`src/engine.js` 引擎、`src/shaders.js`、`src/main.js` 介面；國名在 `src/labels.json`
 - 自寫 shader 不直接呼叫 `pow`／`smoothstep`，改用 `src/shaders.js` 的 `pw`／`ss`／`sq`：真實顯卡上負數次方會得到 NaN，經輝光擴散成整片黑，沙盒的軟體渲染看不出來
 
+## 社群分享短網址（OG 圖）
+
+- 臉書等社群貼這三個：`/rewind/`、`/bases/`（軍事基地）、`/nuclear/`（核試爆）；各資料夾只有 `index.html`（OG 標籤＋轉址）與 `og.jpg`（1200×630）
+- 臉書會快取預覽圖：改圖時請換檔名，或到 Facebook Sharing Debugger 重新抓取
+- `siterep.html?d=` 的個別地圖由 JS 載入，爬蟲讀不到各自標題與圖；若要分享單張，需另做同樣的分享頁
+
 ## 全球核試爆地球儀
 
 - **網址**：`/nuclear-globe/dist/index.html`（單一 HTML，內嵌 JS／CSS／資料，離線可開）；預設平面世界地圖，`?view=globe` 或右上角按鈕切換地球儀；英文版 `?lang=en`（右上角也可切換中文／EN，會記在 localStorage）；底部左側為「最新試爆」清單
