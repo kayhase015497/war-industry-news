@@ -166,7 +166,7 @@ war-industry-news/
 ### Git 與部署注意
 - 在 Claude Code session 指定的 branch 開發；上一個 PR 還沒 merge 時，新工作會疊在同一個 PR 上，需更新 PR 標題與說明。
 - GitHub 內建 MCP 工具已停用，改用 `gh api`（REST；`gh pr` 之類走 GraphQL 的指令不能用）。commit 與 PR 末尾附 Claude 署名（依 session 提示）。
-- Pages 部署偶爾出現「Multiple artifacts named github-pages」或「Fetching artifact metadata failed」：這是 GitHub 端暫時性問題，不要連按 Re-run（會越重跑越卡）；改用新的 push 觸發。Claude 無權限重跑或 dispatch workflow（403）。
+- Pages 部署偶爾出現「Multiple artifacts named github-pages」或「Fetching artifact metadata failed」（常伴隨「No artifacts named github-pages」）：這是 GitHub 端暫時性問題，不要連按 Re-run（會越重跑越卡）；改用新的 push 觸發。Claude 無權限重跑或 dispatch workflow（403）。
 
 ## 年度特輯：全球戰區地球儀
 
