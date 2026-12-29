@@ -192,7 +192,7 @@ war-industry-news/
 
 - 古巴 3D 沙盤：`/cuba-sandtable/dist/index.html`（單一 HTML，離線可開）；程式複製自 `rewind-2026/`，**兩者獨立，互不影響**
 - 內容與 2D 共用 `war-map/data/cuba_us_strike_deployment_20261229.json`；3D 場景寫在該檔的 `scenes`（`id`／`label`／`region:[南,西,北,東]`／`text`），`siterep.html` 會忽略這個欄位
-- `#strike`、`#strait`、`#cuba`、`#east`、`#bombers` 直接開場景；`?full=1` 供蓋板使用
+- `#strike`、`#strait`、`#cuba`、`#east`、`#bombers` 直接開場景；`?full=1` 供蓋板使用；全螢幕蓋板嵌入碼範本與測試頁在 `cuba-sandtable/embed.html`，封面圖 `cover.jpg`
 - 改資料後：`cd cuba-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
 - 下一篇報導要用時：複製整個資料夾，改 `scripts/build-data.mjs` 的 `SLUG`、`src/files.js` 的場景 id、標題文字
 
