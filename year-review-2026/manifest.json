@@ -403,6 +403,15 @@
       "shortTitle": "RSF越境攻擊蘇丹加達里夫州",
       "featured": true,
       "series": "horn"
+    },
+    "chile_los_bronces_spill_20261229": {
+      "category": "minerals",
+      "shortTitle": "智利洛斯布朗塞斯銅礦洩漏"
+    },
+    "cuba_us_strike_deployment_20261229": {
+      "category": "conflict",
+      "shortTitle": "美軍打擊哈瓦那與古巴周邊部署",
+      "featured": true
     }
   },
   "seriesLabels": {
