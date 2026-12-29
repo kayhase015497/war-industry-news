@@ -15,6 +15,10 @@ const ICO = {
   rule: I('M3 17L17 3l4 4L7 21zM8 12l2 2M12 8l2 2'), prev: I('M15 5l-7 7 7 7'), next: I('M9 5l7 7-7 7'), back: I('M20 12H5M11 5l-7 7 7 7'), scan: I('M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16')
 };
 let E = null; const maps = DATA.maps, S = { sel: null, labels: true, measure: null };
+// 小視窗：新聞 App 的內嵌網頁把蓋板鎖在一小塊（約 380×300），改成「場景列＋整塊地圖＋一條說明列」
+const MINI = matchMedia('(max-width:700px) and (max-height:460px)'), mini = () => MINI.matches;
+// 小視窗上下各有一條列，偏高的場景（海峽、轟炸機基地）要再拉遠才放得下
+const frame = m => { const f = E.frameOf(m), b = m.region; if (mini() && (b[2] - b[0]) / ((b[3] - b[1]) * Math.cos((b[0] + b[2]) * Math.PI / 360)) > 0.55) f.dist *= 1.3; return f; };
 const wide = () => root.clientWidth > 700, panelW = () => clamp(root.clientWidth * 0.36, 290, 420);
 const place = l => { const b = String(l.nameLocal || l.name || '').split('・')[0]; return b.replace(/（[^）]*）/g, '').trim() || b; };
 
@@ -34,27 +38,34 @@ function build() {
   <nav class="cb-tabs" id="cb-tabs" aria-label="場景">${maps.map(m => `<button data-m="${m.slug}" aria-pressed="false">${esc(m.label)}</button>`).join('')}</nav>
   <aside class="rw-dos" id="rw-dos" aria-label="地圖說明"></aside>
   <div class="rw-hud" id="rw-hud"><div id="rw-probe"></div><div class="rw-hud__b"><button id="rw-h-home" title="回到完整視角">${ICO.home}<span>全景</span></button><button id="rw-h-tilt" title="切換俯視／斜視">${ICO.tilt}<span>視角</span></button><button id="rw-h-rule" title="量測距離與地形剖面" aria-pressed="false">${ICO.rule}<span>剖面</span></button></div></div>
-  <div class="rw-rule" id="rw-rule" hidden></div>
+  <div class="rw-rule" id="rw-rule" hidden></div><div class="cb-bar" id="cb-bar"></div>
   <div class="rw-hint" id="rw-hint">用兩指移動地圖，或開全螢幕單指操作</div><div class="rw-toast" id="rw-toast"></div>`;
   $('#cb-tabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) select(maps.find(m => m.slug === b.dataset.m)); };
   $('#rw-t-full').onclick = fullscreen; if (PARAMS.get('full') === '1') root.classList.add('is-full');
   $('#rw-l-label').onclick = e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); };
-  $('#rw-h-home').onclick = () => E?.flyTo(E.frameOf(S.sel.m), 900);
-  $('#rw-h-tilt').onclick = () => { if (!E) return; const f = E.frameOf(S.sel.m), flat = E.cam.pitch > 12; E.flyTo({ pitch: flat ? 0 : 50, head: flat ? 0 : E.cam.head, r: E.cam.r }, 900); };
+  $('#rw-h-home').onclick = () => E && E.flyTo(frame(S.sel.m), 900);
+  $('#rw-h-tilt').onclick = () => { if (!E) return; const f = frame(S.sel.m), flat = E.cam.pitch > 12; E.flyTo({ pitch: flat ? 0 : 50, head: flat ? 0 : E.cam.head, r: E.cam.r }, 900); };
   $('#rw-h-rule').onclick = () => measure(!S.measure);
+  const sync = () => { root.classList.toggle('is-mini', mini()); sheet(false); if (mini() && S.measure) measure(false); if (S.sel) { offset(); E && E.flyTo(frame(S.sel.m), 0); } }; MINI.addEventListener('change', sync); sync();
+  $('#cb-bar').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b === 'sheet') sheet(true); else if (b) stepIntel(+b); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.measure) measure(false); if (e.key === '.') stepIntel(1); if (e.key === ',') stepIntel(-1); });
 }
 let toastT; function toast(t) { const e = $('#rw-toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3400); }
 let hintT; function hint() { const e = $('#rw-hint'); e.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => e.classList.remove('on'), 1400); }
 async function fullscreen() { if (document.fullscreenElement) return document.exitFullscreen(); try { await root.requestFullscreen(); } catch (e) { if (IN_FRAME) window.open(location.href, '_blank', 'noopener'); } }
 document.addEventListener('fullscreenchange', () => { if (E && IN_FRAME && IS_TOUCH) E.setFreeTouch(!!document.fullscreenElement); });
-function offset() { if (!E) return; wide() ? E.setOffset(panelW() / 2, -18) : E.setOffset(0, root.clientHeight * ($('#rw-dos').classList.contains('is-min') ? 0.05 : 0.20)); }
+function sheet(on) { root.classList.toggle('is-sheet', on); if (on && $('.rw-dos__b')) $('.rw-dos__b').scrollTop = 0; }
+function bar() {
+  const { m, items, i } = S.sel, x = items[i];
+  $('#cb-bar').innerHTML = `<button data-b="-1" aria-label="上一個標記">${ICO.prev}</button><button data-b="sheet" class="cb-bar__t"><span><b>${esc(x ? x.t : m.label)}</b><small>${esc(x ? x.tag || x.kind : `${items.length} 個標記，按箭頭逐點看`)}</small></span><em>說明</em></button><button data-b="1" aria-label="下一個標記">${ICO.next}</button>`;
+}
+function offset() { if (!E) return; if (mini()) return E.setOffset(0, 4); wide() ? E.setOffset(panelW() / 2, -18) : E.setOffset(0, root.clientHeight * ($('#rw-dos').classList.contains('is-min') ? 0.05 : 0.20)); }
 
 let selN = 0;
 async function select(m) {
   const my = ++selN, d = m.detail; measure(false); S.sel = { m, d, items: intelOf(m, d), i: -1 }; history.replaceState(null, '', '#' + m.slug); root.classList.add('has-sel');
   $$('#cb-tabs button').forEach(b => { const on = b.dataset.m === m.slug; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
-  marks(); dossier(); offset(); if (!E) return; const load = E.showScenario(m, d, m.slug), ok = await E.flyTo(E.frameOf(m)); if (ok && my === selN) E.orbit(true); await load;
+  sheet(false); marks(); dossier(); bar(); offset(); if (!E) return; const load = E.showScenario(m, d, m.slug), ok = await E.flyTo(frame(m)); if (ok && my === selN) E.orbit(true); await load;
 }
 function intelOf(m, d) {
   const o = (d.locations || []).map((l, i) => ({ k: 'm' + i, t: l.nameLocal || l.name, tag: l.tag, desc: l.desc, src: l.source, co: l.coords, c: typeColor(l.type), at: l.latlng, hot: isHot(l.type), shape: l.shape, kind: '標記' }));
@@ -66,21 +77,21 @@ function intelOf(m, d) {
 
 function dossier() {
   const el = $('#rw-dos'), { m, items } = S.sel, n = maps[maps.indexOf(m) + 1];
-  el.innerHTML = `<div class="rw-dos__h"><button class="rw-grab" aria-label="收合或展開說明"></button><h2>${esc(m.label)}</h2></div>
+  el.innerHTML = `<div class="rw-dos__h"><button class="rw-grab" aria-label="收合或展開說明"></button><h2>${esc(m.label)}</h2><button class="cb-map">回地圖</button></div>
   <div class="rw-dos__b"><div id="rw-int"></div><p class="cb-lead">${esc(m.text)}</p>
    <div class="rw-list"><h3>圖上標記 <em>${items.length}</em><button id="rw-scan">${ICO.scan}逐點看</button></h3>${items.map((x, i) => `<button data-i="${i}" style="--c:${esc(x.c)}"><i class="${x.kind === '範圍' ? 'sq' : x.kind === '路線' ? 'ln' : x.shape ? 's-' + x.shape : ''}"></i><span>${esc(x.t)}</span></button>`).join('')}</div>
    <details class="cb-more" ${m === maps[0] ? 'open' : ''}><summary>事件背景</summary><div class="rw-txt">${DATA.paragraphs.map(p => `<p class="${/^⚠/.test(p) ? 'warn' : ''}">${esc(p)}</p>`).join('')}</div></details>
    <p class="rw-fine">紅色為打擊地點，藍色為美軍（三角形基地、方形轟炸機基地、圓形船艦與海軍設施），黃色為古巴軍事設施，綠色為地形。沙盤為實際高程並依比例誇張。</p>
    <p class="rw-fine">來源：${esc(DATA.meta.sources.join('、'))}｜高程：Terrain Tiles（Mapzen、AWS）｜地球影像：Solar System Scope（CC BY 4.0）</p></div>
   ${n ? `<button class="rw-go">下一個場景：${esc(n.label)}</button>` : `<button class="rw-go">回到第一個場景</button>`}`;
-  el.classList.add('is-open'); $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); E?.flyTo(E.frameOf(S.sel.m), 700); }; $('.rw-go', el).onclick = () => select(n || maps[0]); $('#rw-scan').onclick = () => stepIntel(1);
-  el.onclick = e => { const i = e.target.closest('[data-i]'); if (i) intel(+i.dataset.i); };
+  el.classList.add('is-open'); $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); E && E.flyTo(frame(S.sel.m), 700); }; $('.cb-map', el).onclick = () => sheet(false); $('.rw-go', el).onclick = () => select(n || maps[0]); $('#rw-scan').onclick = () => { stepIntel(1); sheet(false); };
+  el.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { intel(+i.dataset.i); sheet(false); } };
 }
 function stepIntel(n) { const L = S.sel.items.length; if (L) intel((S.sel.i + n + L) % L); }
 function intel(i, fly = true) {
-  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i;
+  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i; bar();
   E?.highlight(x.kind === '標記' ? null : x.k); $$('.rw-mk').forEach((b, j) => b.classList.toggle('is-on', x.kind === '標記' && 'm' + j === x.k)); $$('.rw-list [data-i]').forEach((b, j) => { b.classList.toggle('on', j === i); });
-  const box = $('#rw-int'); if (box) { box.innerHTML = `<article class="rw-int" style="--c:${esc(x.c)}"><header><em>${x.kind} ${i + 1}/${s.items.length}</em><button data-n="-1" aria-label="上一個情報點">${ICO.prev}</button><button data-n="1" aria-label="下一個情報點">${ICO.next}</button><button data-n="0" aria-label="收起">${ICO.x}</button></header><h3>${esc(x.t)}</h3>${x.tag ? `<p class="tag">${esc(x.tag)}</p>` : ''}<p>${esc(x.desc)}</p><small>${[x.co, x.src].filter(Boolean).map(esc).join('｜')}</small></article>`; box.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); +b.dataset.n ? stepIntel(+b.dataset.n) : (box.innerHTML = '', E?.highlight(null), $$('.rw-mk').forEach(q => q.classList.remove('is-on')), (s.i = -1)); }; $('.rw-dos__b').scrollTop = 0; const D = $('#rw-dos'); if (D.classList.contains('is-min')) { D.classList.remove('is-min'); offset(); } }
+  const box = $('#rw-int'); if (box) { box.innerHTML = `<article class="rw-int" style="--c:${esc(x.c)}"><header><em>${x.kind} ${i + 1}/${s.items.length}</em><button data-n="-1" aria-label="上一個情報點">${ICO.prev}</button><button data-n="1" aria-label="下一個情報點">${ICO.next}</button><button data-n="0" aria-label="收起">${ICO.x}</button></header><h3>${esc(x.t)}</h3>${x.tag ? `<p class="tag">${esc(x.tag)}</p>` : ''}<p>${esc(x.desc)}</p><small>${[x.co, x.src].filter(Boolean).map(esc).join('｜')}</small></article>`; box.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); +b.dataset.n ? stepIntel(+b.dataset.n) : (box.innerHTML = '', E?.highlight(null), $$('.rw-mk').forEach(q => q.classList.remove('is-on')), (s.i = -1), bar()); }; $('.rw-dos__b').scrollTop = 0; const D = $('#rw-dos'); if (D.classList.contains('is-min')) { D.classList.remove('is-min'); offset(); } }
   if (fly && E) E.flyToPoint(x.at[0], x.at[1], x.kind === '標記' ? 0.5 : 0.75);
 }
 
@@ -90,7 +101,7 @@ let mk = []; const RK = { confirmed: 0, dam: 0, capital: 1, city: 2, possible: 3
 function marks() { const L = $('#rw-marks'); L.innerHTML = ''; mk = []; if (!S.sel) return; S.sel.d.locations?.forEach((l, i) => { const b = document.createElement('button'); b.className = 'rw-mk' + (isHot(l.type) ? ' is-hot' : '') + (l.shape ? ' s-' + l.shape : l.type === 'possible' ? ' s-circle' : ''); b.style.setProperty('--c', typeColor(l.type)); b.innerHTML = `<i></i><span>${esc(place(l))}</span>`; b.onclick = () => intel(i); L.append(b); mk.push({ b, l, i, w: 0 }); }); }
 function drawMarks() {
   const s = E.scenario, show = s?.ready && S.sel?.d === s.d; $('#rw-marks').hidden = !show; mkPut = []; if (!show) return; const put = mkPut, r = [...mk].sort((a, b) => (b.b.classList.contains('is-on') - a.b.classList.contains('is-on')) || (RK[a.l.type] ?? 4) - (RK[b.l.type] ?? 4));
-  for (const m of r) { const p = E.projectHead(s.heads[m.i]); m.b.hidden = !p.vis; if (!p.vis) continue; m.w ||= m.b.lastChild.offsetWidth + 14; const left = p.x + m.w > E.size.w - 8 - (wide() ? panelW() : 0); m.b.classList.toggle('is-l', left); m.b.style.transform = `translate(${p.x}px,${p.y}px)`; const q = left ? [p.x - m.w, p.y - 10, p.x + 7, p.y + 10] : [p.x - 7, p.y - 10, p.x + m.w, p.y + 10], hit = put.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]); m.b.classList.toggle('no-t', hit); if (!hit) put.push(q); }
+  for (const m of r) { const p = E.projectHead(s.heads[m.i]); m.b.hidden = !p.vis; if (!p.vis) continue; m.w ||= m.b.lastChild.offsetWidth + 14; const left = p.x + m.w > E.size.w - 8 - (wide() ? panelW() : 0); m.b.classList.toggle('is-l', left); m.b.style.transform = `translate(${p.x}px,${p.y}px)`; const q = left ? [p.x - m.w, p.y - 10, p.x + 7, p.y + 10] : [p.x - 7, p.y - 10, p.x + m.w, p.y + 10], hit = put.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]) || (mini() && q[0] < 0 && !m.b.classList.contains('is-on')); m.b.classList.toggle('no-t', hit); if (!hit) put.push(q); }
 }
 
 
