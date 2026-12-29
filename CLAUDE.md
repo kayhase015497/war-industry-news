@@ -57,6 +57,7 @@ war-industry-news/
 │   ├── scripts/                    # build-data（沿用舊版 manifest）、bake-terrain（烘焙高程與向量）
 │   ├── terrain/                    # 烘焙好的地形素材（已提交，每張地圖一組 webp＋json）
 │   └── dist/                       # 建置產出（需手動 build 後提交）
+├── cuba-sandtable/             # 古巴報導專用 3D 沙盤（單一 HTML，複製自 rewind-2026，獨立維護）
 ├── nuclear-globe/              # 全球核試爆 3D 互動地球儀 1945–2017（Vite + three.js，dist/index.html 為單檔可離線，已提交）
 ├── misc-data/nuclear-tests/    # 核試爆資料：scripts/（PDF 解析與驗證）、data/（tests.json／csv／validation.json）
 ├── game-v2/                    # Phaser 互動遊戲（Vite 建置）
@@ -186,6 +187,14 @@ war-industry-news/
 - 內容原則：路線標題寫明「→」才顯示流動方向，標題寫明無人機／飛彈／空運等才升成弧線（`src/config.js`）；使用者決定**不要遊戲功能**（分數、職階、挑戰、解鎖），也不做爆炸、擊殺等效果
 - 架構：three.js WebGL2（`WebGLRenderer`＋GLSL），`src/engine.js` 引擎、`src/shaders.js`、`src/main.js` 介面；國名在 `src/labels.json`
 - 自寫 shader 不直接呼叫 `pow`／`smoothstep`，改用 `src/shaders.js` 的 `pw`／`ss`／`sq`：真實顯卡上負數次方會得到 NaN，經輝光擴散成整片黑，沙盒的軟體渲染看不出來
+
+## 單篇報導用 3D 沙盤（`cuba-sandtable/`）
+
+- 古巴 3D 沙盤：`/cuba-sandtable/dist/index.html`（單一 HTML，離線可開）；程式複製自 `rewind-2026/`，**兩者獨立，互不影響**
+- 內容與 2D 共用 `war-map/data/cuba_us_strike_deployment_20261229.json`；3D 場景寫在該檔的 `scenes`（`id`／`label`／`region:[南,西,北,東]`／`text`），`siterep.html` 會忽略這個欄位
+- `#strike`、`#strait`、`#cuba`、`#east`、`#bombers` 直接開場景；`?full=1` 供蓋板使用
+- 改資料後：`cd cuba-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
+- 下一篇報導要用時：複製整個資料夾，改 `scripts/build-data.mjs` 的 `SLUG`、`src/files.js` 的場景 id、標題文字
 
 ## 社群分享短網址（OG 圖）
 
