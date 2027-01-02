@@ -31,8 +31,8 @@ const P = {   // id: [緯度, 經度, 名稱, 類型, 標籤, 說明, 來源]
 };
 const loc = k => { const [la, lo, nameLocal, type, tag, desc, source] = P[k]; return { k, latlng: [la, lo], nameLocal, type, tag, desc, source }; };
 const at = k => P[k].slice(0, 2), BLUE = '#58b4ff', RED = '#ff3d1f';
-// 美以打擊：低空斜向滑入，來向為示意（起飛基地未公布）
-const drop = (ks, t0, gap, o = {}) => ks.map((k, i) => ({ kind: 'drop', to: at(k), color: BLUE, t: t0 + i * gap, d: 2.1, end: 'hit', ...o }));
+// 美以打擊：正上方低空落下，不畫來向（起飛基地與航線未公布）
+const drop = (ks, t0, gap, o = {}) => ks.map((k, i) => ({ kind: 'drop', to: at(k), color: BLUE, t: t0 + i * gap, d: 1.5, end: 'hit', ...o }));
 // 伊朗反擊：共用單一示意起點
 const arc = (from, to, t, end, o = {}) => ({ kind: 'arc', from, to, color: RED, t, d: 3.2, end, ...o });
 const IR = [33.4, 52.2], salvo = (from, k, n, t, gap, spread, o = {}) => Array.from({ length: n }, (_, i) => { const a = i - (n - 1) / 2; return arc(from, [P[k][0] + a * spread * 0.55, P[k][1] + a * spread], t + i * gap, 'intercept', o); });

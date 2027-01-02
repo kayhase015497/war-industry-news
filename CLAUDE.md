@@ -203,8 +203,8 @@ war-industry-news/
 - 2027年1月2日美以空襲與伊朗反擊：`/iran-sandtable/dist/index.html`（單一 HTML）；複製自 `cuba-sandtable/`，獨立維護
 - 打開（或捲到畫面內）就自動播放，六段輪播：`#strike`、`#moab`、`#counter`、`#israel`、`#gulf`、`#oil`；點標記或「說明」會暫停，左下可播放／暫停
 - 桌機右側說明**預設收合**（使用者決定，避免佔畫面），右上「說明」鈕或點標記才展開；收合時地圖上方留一句重點
-- 內容與動畫腳本都在 `scripts/build-data.mjs`：`P` 標記、`maps` 各段文字與 `fx`（`drop` 低空斜向滑入、開頭淡出、`arc` 弧線、`in` 自圖邊進入；`end`：`hit` 打擊／`claim` 單方聲稱的虛線圈／`intercept` 攔截）；`tables` 為地形範圍，多段可共用
-- 內容原則：起飛基地未公布就只畫目標附近的短軌跡，並註明來向為示意（使用者不要從太空垂直落下的畫法）；反擊弧線共用示意起點，不標發射場；單方戰果一律用「聲稱」樣式；只有公布數量的才照數量畫
+- 內容與動畫腳本都在 `scripts/build-data.mjs`：`P` 標記、`maps` 各段文字與 `fx`（`drop` 正上方低空落下、開頭淡出、`arc` 弧線、`in` 自圖邊進入；`end`：`hit` 打擊／`claim` 單方聲稱的虛線圈／`intercept` 攔截）；`tables` 為地形範圍，多段可共用
+- 內容原則：起飛基地未公布就不畫來向，打擊一律由目標正上方低空落下（使用者決定：不要從太空落下，也不要斜向飛入，以免被看成飛越伊拉克等鄰國）；反擊弧線共用示意起點，不標發射場；單方戰果一律用「聲稱」樣式；只有公布數量的才照數量畫
 - 嵌入碼（內嵌自動播放＋全螢幕按鈕）範本在 `iran-sandtable/embed.html`；蓋板開啟時以 BroadcastChannel 讓內嵌版暫停
 - 自動換段時不可用 `scrollIntoView`（會捲動外層文章）
 - 改內容後：`cd iran-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
