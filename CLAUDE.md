@@ -58,6 +58,7 @@ war-industry-news/
 │   ├── terrain/                    # 烘焙好的地形素材（已提交，每張地圖一組 webp＋json）
 │   └── dist/                       # 建置產出（需手動 build 後提交）
 ├── cuba-sandtable/             # 古巴報導專用 3D 沙盤（單一 HTML，複製自 rewind-2026，獨立維護）
+├── iran-sandtable/             # 美以空襲與伊朗反擊 3D 攻防沙盤（自動播放，單一 HTML，獨立維護）
 ├── nuclear-globe/              # 全球核試爆 3D 互動地球儀 1945–2017（Vite + three.js，dist/index.html 為單檔可離線，已提交）
 ├── misc-data/nuclear-tests/    # 核試爆資料：scripts/（PDF 解析與驗證）、data/（tests.json／csv／validation.json）
 ├── game-v2/                    # Phaser 互動遊戲（Vite 建置）
@@ -196,6 +197,16 @@ war-industry-news/
 - **小視窗版面**（寬 ≤700 且高 ≤460，class `is-mini`）：中時 App 會把蓋板鎖在文章內約 386×305 的框裡，此時改為「場景列＋整塊地圖＋底部說明列」，說明按鈕才展開文字；一般手機瀏覽器與桌機不套用
 - 改資料後：`cd cuba-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
 - 下一篇報導要用時：複製整個資料夾，改 `scripts/build-data.mjs` 的 `SLUG`、`src/files.js` 的場景 id、標題文字
+
+## 自動播放攻防沙盤（`iran-sandtable/`）
+
+- 2027年1月2日美以空襲與伊朗反擊：`/iran-sandtable/dist/index.html`（單一 HTML）；複製自 `cuba-sandtable/`，獨立維護
+- 打開（或捲到畫面內）就自動播放，六段輪播：`#strike`、`#moab`、`#counter`、`#israel`、`#gulf`、`#oil`；點標記或「說明」會暫停，左下可播放／暫停
+- 內容與動畫腳本都在 `scripts/build-data.mjs`：`P` 標記、`maps` 各段文字與 `fx`（`drop` 自上方落下、`arc` 弧線、`in` 自圖邊進入；`end`：`hit` 打擊／`claim` 單方聲稱的虛線圈／`intercept` 攔截）；`tables` 為地形範圍，多段可共用
+- 內容原則：起飛基地未公布就不畫來向；反擊弧線共用示意起點，不標發射場；單方戰果一律用「聲稱」樣式；只有公布數量的才照數量畫
+- 嵌入碼（內嵌自動播放＋全螢幕按鈕）範本在 `iran-sandtable/embed.html`；蓋板開啟時以 BroadcastChannel 讓內嵌版暫停
+- 自動換段時不可用 `scrollIntoView`（會捲動外層文章）
+- 改內容後：`cd iran-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
 
 ## 社群分享短網址（OG 圖）
 
