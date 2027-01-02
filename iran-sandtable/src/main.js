@@ -15,12 +15,12 @@ const ICO = {
   layers: I('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'), snd: I('M4 9h4l5-4v14l-5-4H4zM17 9c1.5 1.5 1.5 4.5 0 6'), full: I('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), tilt: I('M3 17l9-4 9 4-9 4zM12 13V4M9 7l3-3 3 3'),
   rule: I('M3 17L17 3l4 4L7 21zM8 12l2 2M12 8l2 2'), prev: I('M15 5l-7 7 7 7'), next: I('M9 5l7 7-7 7'), back: I('M20 12H5M11 5l-7 7 7 7'), scan: I('M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16')
 };
-let E = null; const maps = DATA.maps, S = { sel: null, labels: true, measure: null, play: true };
+let E = null; const maps = DATA.maps, S = { sel: null, labels: true, measure: null, play: true, panel: false };
 // 小視窗：新聞 App 的內嵌網頁把蓋板鎖在一小塊（約 380×300），改成「場景列＋整塊地圖＋一條說明列」
 const MINI = matchMedia('(max-width:700px) and (max-height:460px)'), mini = () => MINI.matches;
 // 小視窗上下各有一條列，偏高的場景（海峽、轟炸機基地）要再拉遠才放得下
 const frame = m => { const f = E.frameOf(m), b = m.region; if (m.focus) Object.assign(f, { lat: m.focus[0], lng: m.focus[1], dist: f.dist * m.focus[2] }); if (mini() && (b[2] - b[0]) / ((b[3] - b[1]) * Math.cos((b[0] + b[2]) * Math.PI / 360)) > 0.55) f.dist *= 1.3; return f; };
-const wide = () => root.clientWidth > 700, panelW = () => clamp(root.clientWidth * 0.36, 290, 420);
+const wide = () => root.clientWidth > 700, panelW = () => (S.panel ? clamp(root.clientWidth * 0.36, 290, 420) : 0);
 const place = l => { const b = String(l.nameLocal || l.name || '').split('・')[0]; return b.replace(/（[^）]*）/g, '').trim() || b; };
 
 async function boot() {
@@ -35,15 +35,16 @@ async function boot() {
 }
 function build() {
   ui.innerHTML = `
-  <header class="rw-top cb-top"><div class="cb-title"><h1>伊朗攻防 3D 沙盤</h1><span>張威翔</span></div><nav class="rw-tools" aria-label="工具"><button id="rw-l-label" aria-pressed="true" title="國名">國名</button><button id="rw-t-full" title="全螢幕">${ICO.full}<span>全螢幕</span></button></nav></header>
+  <header class="rw-top cb-top"><div class="cb-title"><h1>伊朗攻防 3D 沙盤</h1><span>張威翔</span></div><nav class="rw-tools" aria-label="工具"><button id="cb-info" aria-pressed="false" title="展開或收合說明">說明</button><button id="rw-l-label" aria-pressed="true" title="國名">國名</button><button id="rw-t-full" title="全螢幕">${ICO.full}<span>全螢幕</span></button></nav></header>
   <nav class="cb-tabs" id="cb-tabs" aria-label="場景">${maps.map(m => `<button data-m="${m.slug}" aria-pressed="false">${esc(m.label)}<i></i></button>`).join('')}</nav>
   <aside class="rw-dos" id="rw-dos" aria-label="地圖說明"></aside>
   <div class="rw-hud" id="rw-hud"><div id="rw-probe"></div><div class="rw-hud__b"><button id="cb-play" aria-pressed="true"></button><button id="rw-h-home" title="回到完整視角">${ICO.home}<span>全景</span></button><button id="rw-h-tilt" title="切換俯視／斜視">${ICO.tilt}<span>視角</span></button><button id="rw-h-rule" title="量測距離與地形剖面" aria-pressed="false">${ICO.rule}<span>剖面</span></button></div></div>
-  <div class="rw-rule" id="rw-rule" hidden></div><div class="cb-bar" id="cb-bar"></div><div class="cb-key" id="cb-key"><span class="a">美以打擊</span><span class="b">伊朗反擊</span><span class="c">攔截</span><span class="d">伊朗聲稱擊中</span><em>起點、路線與數量為示意</em></div>
+  <div class="rw-rule" id="rw-rule" hidden></div><div class="cb-bar" id="cb-bar"></div><p class="cb-cap" id="cb-cap"></p><div class="cb-key" id="cb-key"><span class="a">美以打擊</span><span class="b">伊朗反擊</span><span class="c">攔截</span><span class="d">伊朗聲稱擊中</span><em>起點、路線與數量為示意</em></div>
   <div class="rw-hint" id="rw-hint">用兩指移動地圖，或按全螢幕</div><div class="rw-toast" id="rw-toast"></div>`;
   $('#cb-tabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) select(maps.find(m => m.slug === b.dataset.m)); };
   $('#rw-t-full').onclick = fullscreen; if (PARAMS.get('full') === '1') root.classList.add('is-full');
   $('#rw-l-label').onclick = e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); };
+  $('#cb-info').onclick = () => panel(!S.panel); root.classList.add('is-closed');
   $('#cb-play').onclick = () => setPlay(!S.play); setPlay(true);
   $('#rw-h-home').onclick = () => E && E.flyTo(frame(S.sel.m), 900);
   $('#rw-h-tilt').onclick = () => { if (!E) return; const f = frame(S.sel.m), flat = E.cam.pitch > 12; E.flyTo({ pitch: flat ? 0 : 50, head: flat ? 0 : E.cam.head, r: E.cam.r }, 900); };
@@ -64,6 +65,8 @@ let hintT; function hint() { const e = $('#rw-hint'); e.classList.add('on'); cle
 async function fullscreen() { if (document.fullscreenElement) return document.exitFullscreen(); try { await root.requestFullscreen(); } catch (e) { if (IN_FRAME) window.open(location.href, '_blank', 'noopener'); } }
 document.addEventListener('fullscreenchange', () => { if (E && IN_FRAME && IS_TOUCH) E.setFreeTouch(!!document.fullscreenElement); });
 function sheet(on) { root.classList.toggle('is-sheet', on); if (on && $('.rw-dos__b')) $('.rw-dos__b').scrollTop = 0; }
+/* 桌機右側說明：預設收合，地圖佔滿；點標記時自動展開 */
+function panel(v) { if (S.panel === v) return; S.panel = v; root.classList.toggle('is-closed', !v); $('#cb-info').setAttribute('aria-pressed', v); if (!v && $('.rw-dos__b')) $('.rw-dos__b').scrollTop = 0; if (wide() && E && S.sel) { offset(); E.flyTo(frame(S.sel.m), 600); } }
 function bar() {
   const { m, items, i } = S.sel, x = items[i];
   $('#cb-bar').innerHTML = `<button data-b="play" aria-label="${S.play ? '暫停自動播放' : '自動播放'}">${S.play ? ICO.pause : ICO.play}</button><button data-b="sheet" class="cb-bar__t"><span><b>${esc(x ? x.t : m.label)}</b><small>${esc(x ? x.tag || x.kind : m.time)}</small></span><em>說明</em></button><button data-b="next" aria-label="下一段">${ICO.next}</button>`;
@@ -74,7 +77,7 @@ let selN = 0;
 async function select(m) {
   const my = ++selN, d = m.detail; measure(false); S.sel = { m, d, items: intelOf(m, d), i: -1 };  root.classList.add('has-sel');
   $$('#cb-tabs button').forEach(b => { const on = b.dataset.m === m.slug; b.setAttribute('aria-pressed', on); if (on) { const t = $('#cb-tabs'); t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; } });
-  sheet(false); marks(); dossier(); bar(); offset(); if (!E) return; const load = E.showScenario(m, d, m.slug), ok = await E.flyTo(frame(m)); if (ok && my === selN) E.orbit(true); await load; if (my === selN && !S.play) E.holdFx(true);
+  sheet(false); marks(); dossier(); bar(); $('#cb-cap').innerHTML = `<b>${esc(m.time)}</b>${esc(m.text.split('。')[0])}。`; offset(); if (!E) return; const load = E.showScenario(m, d, m.slug), ok = await E.flyTo(frame(m)); if (ok && my === selN) E.orbit(true); await load; if (my === selN && !S.play) E.holdFx(true);
 }
 function intelOf(m, d) {
   const o = (d.locations || []).map((l, i) => ({ k: 'm' + i, t: l.nameLocal || l.name, tag: l.tag, desc: l.desc, src: l.source, co: l.coords, c: typeColor(l.type), at: l.latlng, hot: isHot(l.type), shape: l.shape, kind: '標記' }));
@@ -86,19 +89,19 @@ function intelOf(m, d) {
 
 function dossier() {
   const el = $('#rw-dos'), { m, items } = S.sel, n = maps[maps.indexOf(m) + 1];
-  el.innerHTML = `<div class="rw-dos__h"><button class="rw-grab" aria-label="收合或展開說明"></button><h2>${esc(m.label)}</h2><button class="cb-map">回地圖</button></div>
+  el.innerHTML = `<div class="rw-dos__h"><button class="rw-grab" aria-label="收合或展開說明"></button><h2>${esc(m.label)}</h2><button class="cb-map">回地圖</button><button class="cb-fold" aria-label="收合說明">收合${ICO.next}</button></div>
   <div class="rw-dos__b"><div id="rw-int"></div><p class="cb-time">${esc(m.time)}</p><p class="cb-lead">${esc(m.text)}</p>
    <div class="rw-list"${items.length ? '' : ' hidden'}><h3>圖上標記 <em>${items.length}</em><button id="rw-scan">${ICO.scan}逐點看</button></h3>${items.map((x, i) => `<button data-i="${i}" style="--c:${esc(x.c)}"><i class="${x.kind === '範圍' ? 'sq' : x.kind === '路線' ? 'ln' : x.shape ? 's-' + x.shape : ''}"></i><span>${esc(x.t)}</span></button>`).join('')}</div>
    <details class="cb-more"><summary>目前已知與未證實</summary><div class="rw-txt">${DATA.paragraphs.map(p => `<p class="${/^⚠/.test(p) ? 'warn' : ''}">${esc(p)}</p>`).join('')}</div></details>
-   <p class="rw-fine">美以打擊自上方落下，因起飛基地未公布，不畫來向。伊朗反擊的弧線共用一個示意起點，不是發射場位置。除沙烏地5枚、約旦7枚外，飛彈數量皆為示意。沙盤為實際高程並依比例誇張。</p>
+   <p class="rw-fine">美以打擊的來向為示意，起飛基地未公布。伊朗反擊的弧線共用一個示意起點，不是發射場位置。除沙烏地5枚、約旦7枚外，飛彈數量皆為示意。沙盤為實際高程並依比例誇張。</p>
    <p class="rw-fine">來源：${esc(DATA.sources.join('、'))}｜高程：Terrain Tiles（Mapzen、AWS）｜地球影像：Solar System Scope（CC BY 4.0）</p></div>
   ${n ? `<button class="rw-go">下一個場景：${esc(n.label)}</button>` : `<button class="rw-go">回到第一個場景</button>`}`;
-  el.classList.add('is-open'); $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); E && E.flyTo(frame(S.sel.m), 700); }; $('.cb-map', el).onclick = () => sheet(false); $('.rw-go', el).onclick = () => select(n || maps[0]); $('#rw-scan').onclick = () => { stepIntel(1); sheet(false); };
+  el.classList.add('is-open'); $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); E && E.flyTo(frame(S.sel.m), 700); }; $('.cb-fold', el).onclick = () => panel(false); $('.cb-map', el).onclick = () => sheet(false); $('.rw-go', el).onclick = () => select(n || maps[0]); $('#rw-scan').onclick = () => { stepIntel(1); sheet(false); };
   el.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { intel(+i.dataset.i); sheet(false); } };
 }
 function stepIntel(n) { const L = S.sel.items.length; if (L) intel((S.sel.i + n + L) % L); }
 function intel(i, fly = true) {
-  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i; setPlay(false); bar();
+  const s = S.sel, x = s.items[i]; if (!x) return; s.i = i; setPlay(false); if (wide() && !S.panel) { S.panel = true; root.classList.remove('is-closed'); $('#cb-info').setAttribute('aria-pressed', true); offset(); } bar();
   E?.highlight(x.kind === '標記' ? null : x.k); $$('.rw-mk').forEach((b, j) => b.classList.toggle('is-on', x.kind === '標記' && 'm' + j === x.k)); $$('.rw-list [data-i]').forEach((b, j) => { b.classList.toggle('on', j === i); });
   const box = $('#rw-int'); if (box) { box.innerHTML = `<article class="rw-int" style="--c:${esc(x.c)}"><header><em>${x.kind} ${i + 1}/${s.items.length}</em><button data-n="-1" aria-label="上一個情報點">${ICO.prev}</button><button data-n="1" aria-label="下一個情報點">${ICO.next}</button><button data-n="0" aria-label="收起">${ICO.x}</button></header><h3>${esc(x.t)}</h3>${x.tag ? `<p class="tag">${esc(x.tag)}</p>` : ''}<p>${esc(x.desc)}</p><small>${[x.co, x.src].filter(Boolean).map(esc).join('｜')}</small></article>`; box.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); +b.dataset.n ? stepIntel(+b.dataset.n) : (box.innerHTML = '', E?.highlight(null), $$('.rw-mk').forEach(q => q.classList.remove('is-on')), (s.i = -1), bar()); }; $('.rw-dos__b').scrollTop = 0; const D = $('#rw-dos'); if (D.classList.contains('is-min')) { D.classList.remove('is-min'); offset(); } }
   if (fly && E) E.flyToPoint(x.at[0], x.at[1], x.kind === '標記' ? 0.5 : 0.75);

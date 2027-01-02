@@ -265,19 +265,20 @@ export async function createEngine(box, onProgress = () => {}) {
     const TR = 7, n = s.flows.reduce((a, f) => a + f.n * TR, 0);
     if (n) { const g = new THREE.BufferGeometry(), col = [], sz = []; s.flows.forEach(f => { for (let i = 0; i < f.n; i++) for (let k = 0; k < TR; k++) { const a = 1 - k / TR; col.push(f.c.r * a, f.c.g * a, f.c.b * a); sz.push(15 * (0.45 + a * 0.55)); } }); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(sz, 1)); s.dots = new THREE.Points(g, mat(S.dotVert, S.dotFrag, s.uni, ADD)); s.dots.frustumCulled = false; s.dots.renderOrder = 5; s.TR = TR; s.group.add(s.dots); }
   }
-  /* 攻防動畫：drop 自上方落下（不畫來向）、arc 弧線、in 自圖邊進入；end: hit 打擊／claim 單方聲稱／intercept 攔截 */
+  /* 攻防動畫：drop 低空斜向滑入（來向為示意）、arc 弧線、in 自圖邊進入；end: hit 打擊／claim 單方聲稱／intercept 攔截 */
   function buildStrikes(s) {
     const list = s.d.fx || [], Z = s.S; s.fx = { t: 0, D: s.d.dur || 10, uni: { uFx: { value: 0 }, uStill: { value: REDUCED ? 1 : 0 }, uA: s.uni.uA, uPx: U.uPx, uSz: { value: IS_MOBILE ? 26 : 34 } }, paths: [] }; if (!list.length) return;
     const N = 56, pos = [], au = [], at = [], col = [], idx = [], c = new THREE.Color(), bs = basis(s.cy, s.cx), ground = [], air = [];
     for (const f of list) {
       c.set(f.color); const E = local(s, ...f.to, Z * 0.003), up = ll2v(...f.to), path = [];
-      if (f.kind === 'drop') { const A = E.clone().addScaledVector(up, Z * 0.34).addScaledVector(bs.north, Z * 0.05); for (let i = 0; i <= N; i++) path.push(A.clone().lerp(E, i / N)); }
+      if (f.kind === 'drop') { const big = f.big ? 1 : 0, L = Z * (big ? 0.10 : 0.25), H = Z * (big ? 0.085 : 0.075);   // 低空自西南側滑入再俯衝；開頭淡出，不指向任何基地
+        const side = bs.east.clone().multiplyScalar(-0.88).addScaledVector(bs.north, -0.48); for (let i = 0; i <= N; i++) { const u = i / N; path.push(E.clone().addScaledVector(side, L * (1 - u)).addScaledVector(up, H * (1 - u ** 2.6))); } }
       else {
         const r = resample([f.from, f.to], N, true), sa = surf(s, ...f.from), sb = surf(s, ...f.to), H = f.kind === 'in' ? Z * 0.17 : clamp(r.len * 0.30, Z * 0.05, Z * 0.19), cut = f.end === 'intercept' ? 0.84 : 1;
         for (let i = 0; i <= N; i++) { const u = (i / N) * cut, x = u * N, k = Math.min(N - 1, Math.floor(x)), la = lerp(r[k][0], r[k + 1][0], x - k), lo = lerp(r[k][1], r[k + 1][1], x - k), n = ll2v(la, lo), h = f.kind === 'in' ? H * Math.cos(u * Math.PI / 2) : H * Math.sin(Math.PI * u); path.push(n.clone().sub(s.C).addScaledVector(n, lerp(sa, sb, u) + h + Z * 0.003)); }
       }
-      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), N, Z * (f.kind === 'drop' ? 0.0032 : 0.0025) * (f.w || 1), 5), o = pos.length / 3, P = g.attributes.position, T = g.attributes.uv;
-      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); au.push(T.getX(i)); at.push(f.t, f.d); col.push(c.r, c.g, c.b); } for (const i of g.index.array) idx.push(i + o); g.dispose();
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), N, Z * (f.kind === 'drop' ? (f.big ? 0.0032 : 0.0042) : 0.0025) * (f.w || 1), 5), o = pos.length / 3, P = g.attributes.position, T = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); const k = f.kind === 'drop' ? smooth(T.getX(i) / 0.4) * (f.big ? 1 : 1.5) : 1; au.push(T.getX(i)); at.push(f.t, f.d); col.push(c.r * k, c.g * k, c.b * k); } for (const i of g.index.array) idx.push(i + o); g.dispose();
       s.fx.paths.push({ path, f, c: c.clone() }); (f.end === 'intercept' ? air : ground).push({ f, p: path[N], up });
     }
     const att = (g, k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)), add = (m, o) => { m.frustumCulled = false; m.renderOrder = o; s.group.add(m); return m; };
@@ -295,7 +296,7 @@ export async function createEngine(box, onProgress = () => {}) {
     if (x.t >= x.D) { x.t = REDUCED ? 0 : 0; listeners.phase.forEach(f => f()); if (s !== scenario) return; }
     x.uni.uFx.value = x.t; if (!x.heads) return;
     const P = x.heads.geometry.attributes.position, A = x.heads.geometry.attributes.aS; x.heads.visible = !REDUCED;
-    x.paths.forEach(({ path, f }, i) => { const h = (x.t - f.t) / f.d, on = h > 0 && h < 1, u = clamp(h, 0, 1) * (path.length - 1), k = Math.min(path.length - 2, Math.floor(u)), a = path[k], b = path[k + 1], w = u - k; P.setXYZ(i, lerp(a.x, b.x, w), lerp(a.y, b.y, w), lerp(a.z, b.z, w)); A.setX(i, on ? 15 * (f.w || 1) : 0); }); P.needsUpdate = A.needsUpdate = true;
+    x.paths.forEach(({ path, f }, i) => { const h = (x.t - f.t) / f.d, on = h > 0 && h < 1, u = clamp(h, 0, 1) * (path.length - 1), k = Math.min(path.length - 2, Math.floor(u)), a = path[k], b = path[k + 1], w = u - k; P.setXYZ(i, lerp(a.x, b.x, w), lerp(a.y, b.y, w), lerp(a.z, b.z, w)); A.setX(i, on ? 15 * (f.w || 1) * (f.kind === 'drop' ? smooth(h / 0.35) : 1) : 0); }); P.needsUpdate = A.needsUpdate = true;
   }
   function stepScenario(s, dt, time) {
     if (s.dying) { s.dying -= dt * 3.2; } else s.t += dt;

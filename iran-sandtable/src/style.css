@@ -113,3 +113,9 @@ html,body{margin:0;height:100%;background:#03050b;overflow:hidden}
 .is-mini .rw-hint{top:56px}.is-mini .rw-toast{top:56px;bottom:auto}
 @media (max-width:700px){.rw-hud{justify-content:flex-end}#rw-h-rule,#rw-probe{display:none!important}.cb-key{left:8px;right:8px;max-width:none;bottom:calc(52% + 6px);font-size:11px;gap:0 9px;padding:2px 8px;justify-content:center}.rw:has(.rw-dos.is-min) .cb-key{bottom:98px}}
 .is-mini .cb-key{bottom:56px;gap:0 8px;background:rgba(7,11,20,.6)}.is-mini .cb-key em{display:none}.is-mini #cb-play{display:none}
+/* 桌機說明面板可收合（預設收合） */
+.cb-cap,.cb-fold{display:none}.rw-tools #cb-info{padding:0 12px;width:auto}
+@media (min-width:701px){.rw.is-closed{--dw:0px}.rw.is-closed .rw-dos{width:360px;transform:translateX(102%);visibility:hidden}
+.is-closed .cb-cap{display:block;position:absolute;z-index:8;left:16px;top:106px;max-width:min(520px,calc(100% - 32px));padding:6px 12px;border-radius:3px;background:rgba(7,11,20,.72);font-size:14px;line-height:1.65;pointer-events:none}.cb-cap b{margin-right:10px;color:var(--sand)}
+.rw-dos__h{display:flex;align-items:center;justify-content:space-between;gap:12px}.rw .cb-fold{display:flex;align-items:center;gap:4px;height:34px;padding:0 8px 0 12px;border-radius:4px;font-size:13px;background:rgba(60,80,115,.35);flex:none}}
+@media (max-width:700px){#cb-info{display:none!important}}
