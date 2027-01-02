@@ -206,6 +206,7 @@ war-industry-news/
 - 內容與動畫腳本都在 `scripts/build-data.mjs`：`P` 標記、`maps` 各段文字與 `fx`（`drop` 正上方低空落下、開頭淡出、`arc` 弧線、`in` 自圖邊進入；`end`：`hit` 打擊／`claim` 單方聲稱的虛線圈／`intercept` 攔截）；`tables` 為地形範圍，多段可共用
 - 內容原則：起飛基地未公布就不畫來向，打擊一律由目標正上方低空落下（使用者決定：不要從太空落下，也不要斜向飛入，以免被看成飛越伊拉克等鄰國）；反擊弧線共用示意起點，不標發射場；單方戰果一律用「聲稱」樣式；只有公布數量的才照數量畫
 - 嵌入碼（內嵌自動播放＋全螢幕按鈕）範本在 `iran-sandtable/embed.html`；蓋板開啟時以 BroadcastChannel 讓內嵌版暫停
+- 譯名依使用者定稿：穆吉塔巴、瓦希迪、阿瑞夫、卡利巴夫、埃傑伊、莫梅尼、賈利利、巴格瑞卡尼、阿拉奇、裴澤希齊揚；福爾多、法西島、塔斯尼姆社
 - 自動換段時不可用 `scrollIntoView`（會捲動外層文章）
 - 改內容後：`cd iran-sandtable && npm install && npm run build`，提交 `src/assets/` 與 `dist/`
 
