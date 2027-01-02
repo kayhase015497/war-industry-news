@@ -93,7 +93,7 @@ function dossier() {
   <div class="rw-dos__b"><div id="rw-int"></div><p class="cb-time">${esc(m.time)}</p><p class="cb-lead">${esc(m.text)}</p>
    <div class="rw-list"${items.length ? '' : ' hidden'}><h3>圖上標記 <em>${items.length}</em><button id="rw-scan">${ICO.scan}逐點看</button></h3>${items.map((x, i) => `<button data-i="${i}" style="--c:${esc(x.c)}"><i class="${x.kind === '範圍' ? 'sq' : x.kind === '路線' ? 'ln' : x.shape ? 's-' + x.shape : ''}"></i><span>${esc(x.t)}</span></button>`).join('')}</div>
    <details class="cb-more"><summary>目前已知與未證實</summary><div class="rw-txt">${DATA.paragraphs.map(p => `<p class="${/^⚠/.test(p) ? 'warn' : ''}">${esc(p)}</p>`).join('')}</div></details>
-   <p class="rw-fine">美以打擊的來向為示意，起飛基地未公布。伊朗反擊的弧線共用一個示意起點，不是發射場位置。除沙烏地5枚、約旦7枚外，飛彈數量皆為示意。沙盤為實際高程並依比例誇張。</p>
+   <p class="rw-fine">美以打擊由目標正上方落下，因起飛基地與航線未公布，不畫來向。伊朗反擊的弧線共用一個示意起點，不是發射場位置。除沙烏地5枚、約旦7枚外，飛彈數量皆為示意。沙盤為實際高程並依比例誇張。</p>
    <p class="rw-fine">來源：${esc(DATA.sources.join('、'))}｜高程：Terrain Tiles（Mapzen、AWS）｜地球影像：Solar System Scope（CC BY 4.0）</p></div>
   ${n ? `<button class="rw-go">下一個場景：${esc(n.label)}</button>` : `<button class="rw-go">回到第一個場景</button>`}`;
   el.classList.add('is-open'); $('.rw-grab', el).onclick = () => { el.classList.toggle('is-min'); offset(); E && E.flyTo(frame(S.sel.m), 700); }; $('.cb-fold', el).onclick = () => panel(false); $('.cb-map', el).onclick = () => sheet(false); $('.rw-go', el).onclick = () => select(n || maps[0]); $('#rw-scan').onclick = () => { stepIntel(1); sheet(false); };
